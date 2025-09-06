@@ -1,0 +1,29 @@
+# Visual Studio 関連
+*.sdf
+*.suo
+*.opensdf
+*.VC.db
+*.VC.opendb
+.vs/
+
+# バイナリ / 中間ファイル
+Binaries/
+Intermediate/
+DerivedDataCache/
+Saved/
+
+# UE プロジェクト設定ファイル（必要に応じて除外）
+*.xcodeproj/
+*.xcworkspace/
+*.xcuserdata/
+
+# その他
+*.log
+*.obj
+*.pdb
+*.ipch
+*.iobj
+*.idb
+*.lastbuildstate
+*.sln
+*.sln.DotSettings
