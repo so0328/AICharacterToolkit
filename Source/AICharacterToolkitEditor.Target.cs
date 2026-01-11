@@ -11,5 +11,6 @@ public class AICharacterToolkitEditorTarget : TargetRules
 		DefaultBuildSettings = BuildSettingsVersion.V4;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_3;
 		ExtraModuleNames.Add("AICharacterToolkit");
+		ExtraModuleNames.Add("AICharacterToolkitEditor");
 	}
 }
