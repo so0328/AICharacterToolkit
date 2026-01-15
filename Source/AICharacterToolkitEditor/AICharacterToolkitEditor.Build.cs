@@ -10,11 +10,16 @@ public class AICharacterToolkitEditor : ModuleRules
 
         // 基本的な依存関係
         PublicDependencyModuleNames.AddRange(new string[] {
+            "AICharacterToolkit",
+            "BlueprintGraph",
             "Core",
             "CoreUObject",
             "Engine",
+            "GraphEditor",
             "InputCore",
-            "AICharacterToolkit" // Runtimeモジュールのデータ型を参照できるようにする
+            "KismetCompiler",
+            "UnrealEd"
+            
 		});
 
         // エディタ拡張に必須のモジュール
@@ -29,7 +34,8 @@ public class AICharacterToolkitEditor : ModuleRules
 			"UMGEditor",
             "WorkspaceMenuStructure", // メニューの分類用
             "AIModule",
-            "Kismet"
+            "Kismet",
+            "AICharacterToolkit"
 		});
     }
 }

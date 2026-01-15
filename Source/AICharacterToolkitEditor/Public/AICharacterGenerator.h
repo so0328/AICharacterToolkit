@@ -6,6 +6,11 @@
 #include "Animation/AnimMontage.h"
 #include "AICharacterGenerator.generated.h"
 
+//前方宣言（コンパイル時間を短縮し、依存関係を整理）
+class ACharacter;
+class UAnimInstance;
+class UBehaviorTree;
+
 // --- 体格データアセット ---
 UCLASS(BlueprintType)
 class AICHARACTERTOOLKITEDITOR_API UAIBodyTypeDataAsset : public UPrimaryDataAsset
@@ -25,21 +30,18 @@ public:
         TSubclassOf<UAnimInstance> AnimBlueprintClass;
 };
 
-// --- 武器データアセット（ここを武器BP対応に修正） ---
+// --- 武器データアセット ---
 UCLASS(BlueprintType)
 class AICHARACTERTOOLKITEDITOR_API UAIWeaponDataAsset : public UPrimaryDataAsset
 {
     GENERATED_BODY()
 public:
-    // 武器の実体となるBlueprintを指定
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon")
         TSubclassOf<AActor> WeaponClass;
 
-    // 装備場所（AttachmentMapのキーに対応させる）
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon")
         FString TargetBodyPart = TEXT("MainWeapon");
 
-    // その武器専用の攻撃モーション
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon")
         UAnimMontage* AttackMontage;
 };
@@ -51,24 +53,35 @@ struct FAICharacterParams
     GENERATED_BODY()
 
         UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Settings")
-        USkeletalMesh* CharacterMesh;
+        USkeletalMesh* CharacterMesh = nullptr;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Settings")
-        UAIBodyTypeDataAsset* BodyType;
+        UAIBodyTypeDataAsset* BodyType = nullptr;
 
-    // WidgetのチェックボックスON/OFFを反映した「装備する武器」のリスト
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Settings")
         TArray<UAIWeaponDataAsset*> Weapons;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Settings")
-        class UBehaviorTree* BehaviorTree;
+        UBehaviorTree* BehaviorTree = nullptr;
 };
 
 UCLASS()
 class AICHARACTERTOOLKITEDITOR_API UAICharacterGenerator : public UBlueprintFunctionLibrary
 {
     GENERATED_BODY()
+
 public:
+    /** メインの作成関数 */
     UFUNCTION(BlueprintCallable, Category = "AI Tool")
-        static void CreateCharacterBlueprint(FString AssetName, FAICharacterParams Settings);
+        static void CreateCharacterBlueprint(const FString& AssetName, const FAICharacterParams& Settings);
+
+private:
+    /** パッケージとBPアセットを作成する */
+    static UBlueprint* CreateBlueprintAsset(const FString& AssetName, const FString& FolderPath);
+
+    /** 生成されたBPの初期値（CDO）を設定する */
+    static void ConfigureCharacterCDO(UBlueprint* NewBP, const FAICharacterParams& Settings);
+
+    /** 変更を確定して保存する */
+    static void SaveBlueprintAsset(UBlueprint* NewBP);
 };
