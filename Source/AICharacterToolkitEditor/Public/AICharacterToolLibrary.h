@@ -1,0 +1,33 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "AICharacterToolLibrary.generated.h"
+
+// 前方宣言
+class APROCharacter;
+
+UCLASS()
+class AICHARACTERTOOLKITEDITOR_API UAICharacterToolLibrary : public UBlueprintFunctionLibrary
+{
+    GENERATED_BODY()
+
+public:
+    /**
+     * UIからの情報を受け取って「PROCharacter」ベースのAIキャラクターBPを生成する
+     */
+    UFUNCTION(BlueprintCallable, Category = "AI Tool")
+        static void CreateAICharacter(FString CharacterName, FString MeshPath, FString BodyType, FString BTPath);
+
+private:
+    // --- ヘルパー関数 ---
+
+    /** PROCharacterを親とするBPアセットを作成 */
+    static UBlueprint* CreateBlueprintAsset(FString SavePath, FString AssetName, UClass* ParentClass);
+
+    /** メッシュを設定 */
+    static void ApplyMeshToCharacter(UBlueprint* TargetBP, FString MeshPath);
+
+    /** AIロジック（PROAIController, AIBehavior）を設定 */
+    static void ApplyAILogicToCharacter(UBlueprint* TargetBP, FString BTPath);
+};

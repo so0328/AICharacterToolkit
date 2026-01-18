@@ -18,7 +18,8 @@ public class AICharacterToolkitEditor : ModuleRules
             "GraphEditor",
             "InputCore",
             "KismetCompiler",
-            "UnrealEd"
+            "UnrealEd",
+            "AssetTools"
             
 		});
 
@@ -27,15 +28,18 @@ public class AICharacterToolkitEditor : ModuleRules
             "UnrealEd",        // Editorのコア機能
 			"Slate",           // UIフレームワーク
 			"SlateCore",
-            "EditorStyle",     // UE5標準のデザイン（アイコン等）
-			"ToolMenus",       // メニュー・ツールバー拡張 (UE5.3の要)
+            "EditorStyle",     // UE5標準のデザイン
+			"ToolMenus",       // メニュー・ツールバー拡張
 			"Blutility",       // Editor Utility Widget用
 			"UMG",             // UI作成用
 			"UMGEditor",
             "WorkspaceMenuStructure", // メニューの分類用
             "AIModule",
             "Kismet",
-            "AICharacterToolkit"
+            "AICharacterToolkit",
+            "InputCore",
+            "LevelEditor",
+            "Projects"
 		});
     }
 }
