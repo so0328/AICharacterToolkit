@@ -20,7 +20,7 @@ public:
      * UIからの情報を受け取って「PROCharacter」ベースのAIキャラクターBPを生成する
      */
     UFUNCTION(BlueprintCallable, Category = "AI Tool")
-        static void CreateAICharacter(FString CharacterName, FString MeshPath, FString BodyType, FString BTPath);
+        static void CreateAICharacter(FString CharacterName, FString MeshPath, FString BodyType, FString BTPath, UPROWeaponDataAsset* WeaponData);
 
 private:
     // --- ヘルパー関数 ---
@@ -36,6 +36,9 @@ private:
 
     /** AIロジック（PROAIController, AIBehavior）を設定 */
     static void ApplyAILogicToCharacter(UBlueprint* TargetBP, FString BTPath);
+
+    /** 装備を設定*/
+    static void ApplyWeaponToCharacter(UBlueprint* TargetBP, UPROWeaponDataAsset* WeaponData);
 };
 
 // 武器データの定義

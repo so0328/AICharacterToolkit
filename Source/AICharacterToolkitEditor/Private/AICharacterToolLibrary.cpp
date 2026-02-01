@@ -3,6 +3,7 @@
 #include "PROCharacter.h"
 #include "PROAIController.h"
 #include "AIBodyTypeDataAsset.h"
+#include "PROWeaponDataAsset.h"
 
 // Engine Functions
 #include "AssetToolsModule.h"
@@ -17,13 +18,13 @@
 // ---------------------------------------------------------
 // メイン処理
 // ---------------------------------------------------------
-void UAICharacterToolLibrary::CreateAICharacter(FString CharacterName, FString MeshPath, FString BodyType, FString BTPath)
+void UAICharacterToolLibrary::CreateAICharacter(FString CharacterName, FString MeshPath, FString BodyType, FString BTPath, UPROWeaponDataAsset* WeaponData)
 {
-    // 1. 保存先の定義
+    // 保存先の定義
     const FString FolderPath = TEXT("/Game/CreatedCharacters");
     const FString AssetName = FString::Printf(TEXT("BP_%s"), *CharacterName);
 
-    // 2. BPアセット生成（親クラスは APROCharacter !）
+    // BPアセット生成（親クラスは APROCharacter !）
     UBlueprint* NewBP = CreateBlueprintAsset(FolderPath, AssetName, APROCharacter::StaticClass());
     if (!NewBP)
     {
@@ -31,16 +32,19 @@ void UAICharacterToolLibrary::CreateAICharacter(FString CharacterName, FString M
         return;
     }
 
-    // 3. メッシュ適用
+    // メッシュ適用
     ApplyMeshToCharacter(NewBP, MeshPath);
 
-    // 4. 体格データ適用
+    // 体格データ適用
     ApplyBodyTypeToCharacter(NewBP, BodyType);
 
-    // 5. AIロジック適用（PROAIController と AIBehavior を設定）
+    // AIロジック適用（PROAIController と AIBehavior を設定）
     ApplyAILogicToCharacter(NewBP, BTPath);
 
-    // 6. 保存とコンパイル
+    // 装備適用
+    ApplyWeaponToCharacter(NewBP, WeaponData);
+
+    // 保存とコンパイル
     FKismetEditorUtilities::CompileBlueprint(NewBP);
 
     // 完了通知
@@ -167,4 +171,22 @@ void UAICharacterToolLibrary::ApplyAILogicToCharacter(UBlueprint* TargetBP, FStr
     }
 
     TargetBP->Modify();
+}
+
+void UAICharacterToolLibrary::ApplyWeaponToCharacter(UBlueprint* TargetBP, UPROWeaponDataAsset* WeaponData)
+{
+    // 武器が選択されていない(None)場合は何もしない
+    if (!TargetBP || !WeaponData) return;
+
+    // CDOを取得して書き込む
+    APROCharacter* CDO = Cast<APROCharacter>(TargetBP->GeneratedClass->GetDefaultObject());
+    if (CDO)
+    {
+        // PROCharacter.h で定義されている変数 "DefaultWeapon" にセット
+        CDO->DefaultWeapon = WeaponData;
+
+        // 変更を通知
+        TargetBP->Modify();
+        CDO->MarkPackageDirty();
+    }
 }

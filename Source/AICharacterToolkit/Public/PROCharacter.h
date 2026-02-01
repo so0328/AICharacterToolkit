@@ -21,7 +21,7 @@ public:
 
     // ‰Šú‘•”õ
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Equipment")
-        UPROWeaponDataAsset* DefalultWeapon;
+        UPROWeaponDataAsset* DefaultWeapon;
 
     // BT‚ğƒZƒbƒg
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI")

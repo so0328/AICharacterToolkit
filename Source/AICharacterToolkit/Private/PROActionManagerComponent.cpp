@@ -1,6 +1,6 @@
 #include "PROActionManagerComponent.h"
 #include "GameFramework/Character.h"
-#include "PROWeaponDataAsset.h" // ここでインクルード
+#include "PROWeaponDataAsset.h"
 
 UPROActionManagerComponent::UPROActionManagerComponent()
 {
