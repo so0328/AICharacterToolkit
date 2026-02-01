@@ -1,4 +1,5 @@
-#pragma once
+
+/*#pragma once
 
 #include "CoreMinimal.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
@@ -10,7 +11,8 @@
 class ACharacter;
 class UAnimInstance;
 class UBehaviorTree;
-
+*/
+/*
 // --- 体格データアセット ---
 UCLASS(BlueprintType)
 class AICHARACTERTOOLKITEDITOR_API UAIBodyTypeDataAsset : public UPrimaryDataAsset
@@ -71,17 +73,17 @@ class AICHARACTERTOOLKITEDITOR_API UAICharacterGenerator : public UBlueprintFunc
     GENERATED_BODY()
 
 public:
-    /** メインの作成関数 */
+    // メインの作成関数
     UFUNCTION(BlueprintCallable, Category = "AI Tool")
         static void CreateCharacterBlueprint(const FString& AssetName, const FAICharacterParams& Settings);
 
 private:
-    /** パッケージとBPアセットを作成する */
+    // パッケージとBPアセットを作成する 
     static UBlueprint* CreateBlueprintAsset(const FString& AssetName, const FString& FolderPath);
 
-    /** 生成されたBPの初期値（CDO）を設定する */
+    // 生成されたBPの初期値（CDO）を設定する
     static void ConfigureCharacterCDO(UBlueprint* NewBP, const FAICharacterParams& Settings);
 
-    /** 変更を確定して保存する */
+    // 変更を確定して保存する
     static void SaveBlueprintAsset(UBlueprint* NewBP);
-};
+};*/

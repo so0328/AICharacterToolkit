@@ -1,3 +1,4 @@
+/*
 #include "AICharacterGenerator.h"
 #include "PROCharacter.h"
 #include "PROAIController.h"
@@ -12,7 +13,8 @@
 #include "AIController.h"
 #include "GameFramework/Character.h"
 #include "Components/SkeletalMeshComponent.h"
-#include "BehaviorTree/BehaviorTree.h"
+#include "BehaviorTree/BehaviorTree.h"*/
+/*
 
 void UAICharacterGenerator::CreateCharacterBlueprint(const FString& AssetName, const FAICharacterParams& Settings)
 {
@@ -121,4 +123,4 @@ void UAICharacterGenerator::SaveBlueprintAsset(UBlueprint* NewBP)
     FEditorFileUtils::PromptForCheckoutAndSave(ToSave, false, false);
 
     UE_LOG(LogTemp, Log, TEXT("AI Character Created Successfully: %s"), *NewBP->GetName());
-}
+}*/

@@ -84,7 +84,7 @@ void FAICharacterToolkitEditorModule::RegisterMenus()
                     FExecuteAction::CreateRaw(this, &FAICharacterToolkitEditorModule::PluginButtonClicked), // クリック時の関数
                     NAME_None,
                     LOCTEXT("AICharacterTool_Label", "AI Tool"), // ボタン名
-                    LOCTEXT("AICharacterTool_ToolTip", "Open the AI Character Creator"), // ツールチップ
+                    LOCTEXT("AICharacterTool_ToolTip", "Character Utility-Besed Engine"), // ツールチップ
                     FSlateIcon(FName("AICharacterToolkitStyle"), "AICharacterToolkit.Icon") // アイコン
                 );
             })

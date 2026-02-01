@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "PROActionManagerComponent.h"
 #include "PROCharacter.generated.h"
 
 class UBehaviorTree;
@@ -14,7 +15,15 @@ class AICHARACTERTOOLKIT_API APROCharacter : public ACharacter
 public:
     APROCharacter();
 
-    // ツールからここにBTをセットします
+    // コンポーネント追加
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AI")
+        UPROActionManagerComponent* ActionManager;
+
+    // 初期装備
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Equipment")
+        UPROWeaponDataAsset* DefalultWeapon;
+
+    // BTをセット
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI")
         UBehaviorTree* AIBehavior;
 

@@ -39,7 +39,8 @@ public class AICharacterToolkitEditor : ModuleRules
             "AICharacterToolkit",
             "InputCore",
             "LevelEditor",
-            "Projects"
+            "Projects",
+            "GameplayTags"
 		});
     }
 }

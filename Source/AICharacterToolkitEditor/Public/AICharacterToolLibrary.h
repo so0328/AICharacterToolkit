@@ -2,10 +2,13 @@
 
 #include "CoreMinimal.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
+#include "GameplayTagContainer.h"
+#include "PROWeaponDataAsset.h"
 #include "AICharacterToolLibrary.generated.h"
 
 // 前方宣言
 class APROCharacter;
+class UAIBodyTypeDataAsset;
 
 UCLASS()
 class AICHARACTERTOOLKITEDITOR_API UAICharacterToolLibrary : public UBlueprintFunctionLibrary
@@ -28,6 +31,21 @@ private:
     /** メッシュを設定 */
     static void ApplyMeshToCharacter(UBlueprint* TargetBP, FString MeshPath);
 
+    /** 体格データアセットを適用 */
+    static void ApplyBodyTypeToCharacter(UBlueprint* TargetBP, FString BodyType);
+
     /** AIロジック（PROAIController, AIBehavior）を設定 */
     static void ApplyAILogicToCharacter(UBlueprint* TargetBP, FString BTPath);
+};
+
+// 武器データの定義
+USTRUCT(BlueprintType)
+struct FAIWeaponData : public FTableRowBase
+{
+    GENERATED_BODY()
+
+public:
+    // 武器のメッシュ（実際の3Dモデル）
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Data")
+        UPROWeaponDataAsset* WeaponData;
 };
