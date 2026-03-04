@@ -1,29 +1,35 @@
-# Visual Studio 関連
+# Visual Studio
+.vs/
 *.sdf
-*.suo
 *.opensdf
+*.suo
 *.VC.db
 *.VC.opendb
-.vs/
+*.sln
+*.xcodeproj/
+*.xcworkspace/
 
-# バイナリ / 中間ファイル
+# JetBrains Rider / VSCode (念のため)
+.idea/
+*.sln.DotSettings
+.vscode/
+
+# Unreal Engine Generated Files (重要)
 Binaries/
 Intermediate/
 DerivedDataCache/
 Saved/
+Build/Receipts/
+Build/Sigs/
+Build/Digest/
 
-# UE プロジェクト設定ファイル（必要に応じて除外）
-*.xcodeproj/
-*.xcworkspace/
-*.xcuserdata/
+# Plugins (プラグイン内の生成ファイルも除外)
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
 
-# その他
+# OS Junk
+.DS_Store
+Thumbs.db
+
+# Logs
 *.log
-*.obj
-*.pdb
-*.ipch
-*.iobj
-*.idb
-*.lastbuildstate
-*.sln
-*.sln.DotSettings

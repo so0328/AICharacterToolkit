@@ -4,6 +4,8 @@
 #include "PROAIController.h"
 #include "AIBodyTypeDataAsset.h"
 #include "PROWeaponDataAsset.h"
+#include "ActionCard.h"
+#include "AssetRegistry/AssetRegistryModule.h"
 
 // Engine Functions
 #include "AssetToolsModule.h"
@@ -18,7 +20,14 @@
 // ---------------------------------------------------------
 // メイン処理
 // ---------------------------------------------------------
-void UAICharacterToolLibrary::CreateAICharacter(FString CharacterName, FString MeshPath, FString BodyType, FString BTPath, UPROWeaponDataAsset* WeaponData)
+void UAICharacterToolLibrary::CreateAICharacter(
+    FString CharacterName, 
+    FString MeshPath, 
+    FString BodyType, 
+    FString BTPath, 
+    UPROWeaponDataAsset* WeaponData,
+    const TArray<UActionCard*>& ActionCards
+)
 {
     // 保存先の定義
     const FString FolderPath = TEXT("/Game/CreatedCharacters");
@@ -43,6 +52,9 @@ void UAICharacterToolLibrary::CreateAICharacter(FString CharacterName, FString M
 
     // 装備適用
     ApplyWeaponToCharacter(NewBP, WeaponData);
+
+    // アクション適用
+    ApplyActionCardsToCharacter(NewBP, ActionCards);
 
     // 保存とコンパイル
     FKismetEditorUtilities::CompileBlueprint(NewBP);
@@ -188,5 +200,49 @@ void UAICharacterToolLibrary::ApplyWeaponToCharacter(UBlueprint* TargetBP, UPROW
         // 変更を通知
         TargetBP->Modify();
         CDO->MarkPackageDirty();
+    }
+}
+
+TArray<UActionCard*> UAICharacterToolLibrary::GetAllActionCards()
+{
+    TArray<UActionCard*> Result;
+
+    // AssetRegistryモジュールの取得
+    FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
+
+    // フィルタ設定: UActionCardクラスを検索
+    FARFilter Filter;
+    Filter.ClassPaths.Add(UActionCard::StaticClass()->GetClassPathName());
+    Filter.bRecursiveClasses = true; // 子クラスも含む
+
+    TArray<FAssetData> AssetList;
+    AssetRegistryModule.Get().GetAssets(Filter, AssetList);
+
+    // ロードして配列に追加
+    for (const FAssetData& AssetData : AssetList)
+    {
+        if (UActionCard* Card = Cast<UActionCard>(AssetData.GetAsset()))
+        {
+            Result.Add(Card);
+        }
+    }
+
+    return Result;
+}
+
+// --- BPにアクションカードを書き込む ---
+void UAICharacterToolLibrary::ApplyActionCardsToCharacter(UBlueprint* TargetBP, const TArray<UActionCard*>& ActionCards)
+{
+    if (!TargetBP || !TargetBP->GeneratedClass) return;
+
+    // CDO (Class Default Object) を取得して、初期値を書き換える
+    APROCharacter* CDO = Cast<APROCharacter>(TargetBP->GeneratedClass->GetDefaultObject());
+    if (CDO)
+    {
+        // プロパティにセット
+        CDO->ActionDeck = ActionCards;
+
+        // 変更を通知 (エディタに保存させるため)
+        TargetBP->MarkPackageDirty();
     }
 }

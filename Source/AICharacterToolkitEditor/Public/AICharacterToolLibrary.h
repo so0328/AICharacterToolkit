@@ -9,6 +9,7 @@
 // 前方宣言
 class APROCharacter;
 class UAIBodyTypeDataAsset;
+class UActionCard;
 
 UCLASS()
 class AICHARACTERTOOLKITEDITOR_API UAICharacterToolLibrary : public UBlueprintFunctionLibrary
@@ -20,7 +21,20 @@ public:
      * UIからの情報を受け取って「PROCharacter」ベースのAIキャラクターBPを生成する
      */
     UFUNCTION(BlueprintCallable, Category = "AI Tool")
-        static void CreateAICharacter(FString CharacterName, FString MeshPath, FString BodyType, FString BTPath, UPROWeaponDataAsset* WeaponData);
+        static void CreateAICharacter(
+            FString CharacterName,
+            FString MeshPath,
+            FString BodyType,
+            FString BTPath,
+            UPROWeaponDataAsset* WeaponData,
+            const TArray<UActionCard*>& ActionCards
+        );
+
+    /**
+    * ActionCardアセットを取得する
+    */
+    UFUNCTION(BlueprintCallable, Category = "AI Tool")
+        static TArray<UActionCard*> GetAllActionCards();
 
 private:
     // --- ヘルパー関数 ---
@@ -39,6 +53,9 @@ private:
 
     /** 装備を設定*/
     static void ApplyWeaponToCharacter(UBlueprint* TargetBP, UPROWeaponDataAsset* WeaponData);
+
+    /** アクションカードを設定 */
+    static void ApplyActionCardsToCharacter(UBlueprint* TargetBP, const TArray<UActionCard*>& ActionCards);
 };
 
 // 武器データの定義

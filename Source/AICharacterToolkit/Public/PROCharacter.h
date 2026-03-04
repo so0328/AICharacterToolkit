@@ -6,6 +6,7 @@
 #include "PROCharacter.generated.h"
 
 class UBehaviorTree;
+class UActionCard;
 
 UCLASS()
 class AICHARACTERTOOLKIT_API APROCharacter : public ACharacter
@@ -22,6 +23,10 @@ public:
     // 初期装備
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Equipment")
         UPROWeaponDataAsset* DefaultWeapon;
+
+    // アクションカードデッキ（選択されたカードリスト）
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Deck")
+        TArray<TObjectPtr<UActionCard>> ActionDeck;
 
     // BTをセット
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI")
