@@ -24,7 +24,7 @@ public:
         static void CreateAICharacter(
             FString CharacterName,
             FString MeshPath,
-            FString BodyType,
+            FString BodyTypePath,
             FString BTPath,
             UPROWeaponDataAsset* WeaponData,
             const TArray<UActionCard*>& ActionCards
@@ -46,7 +46,7 @@ private:
     static void ApplyMeshToCharacter(UBlueprint* TargetBP, FString MeshPath);
 
     /** 体格データアセットを適用 */
-    static void ApplyBodyTypeToCharacter(UBlueprint* TargetBP, FString BodyType);
+    static void ApplyBodyTypeToCharacter(UBlueprint* TargetBP, FString BodyTypePath);
 
     /** AIロジック（PROAIController, AIBehavior）を設定 */
     static void ApplyAILogicToCharacter(UBlueprint* TargetBP, FString BTPath);

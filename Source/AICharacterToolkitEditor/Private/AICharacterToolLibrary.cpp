@@ -23,7 +23,7 @@
 void UAICharacterToolLibrary::CreateAICharacter(
     FString CharacterName, 
     FString MeshPath, 
-    FString BodyType, 
+    FString BodyTypePath, 
     FString BTPath, 
     UPROWeaponDataAsset* WeaponData,
     const TArray<UActionCard*>& ActionCards
@@ -45,7 +45,7 @@ void UAICharacterToolLibrary::CreateAICharacter(
     ApplyMeshToCharacter(NewBP, MeshPath);
 
     // 体格データ適用
-    ApplyBodyTypeToCharacter(NewBP, BodyType);
+    ApplyBodyTypeToCharacter(NewBP, BodyTypePath);
 
     // AIロジック適用（PROAIController と AIBehavior を設定）
     ApplyAILogicToCharacter(NewBP, BTPath);
@@ -110,23 +110,18 @@ void UAICharacterToolLibrary::ApplyMeshToCharacter(UBlueprint* TargetBP, FString
     }
 }
 
-void UAICharacterToolLibrary::ApplyBodyTypeToCharacter(UBlueprint* TargetBP, FString BodyType)
+void UAICharacterToolLibrary::ApplyBodyTypeToCharacter(UBlueprint* TargetBP, FString BodyTypePath)
 {
-    if (!TargetBP || BodyType.IsEmpty()) return;
+    if (!TargetBP) return;
 
-    // 1. パスの構築
-    // UIで "Male" が選ばれたら -> "/Game/Data/BodyTypes/DA_Male" を探しに行く
-    FString AssetPath = FString::Printf(TEXT("/Game/Data/BodyTypes/DA_%s"), *BodyType);
-
-    // 2. ロード
-    UAIBodyTypeDataAsset* BodyData = LoadObject<UAIBodyTypeDataAsset>(nullptr, *AssetPath);
+    UAIBodyTypeDataAsset* BodyData = LoadObject<UAIBodyTypeDataAsset>(nullptr, *BodyTypePath);
     if (!BodyData)
     {
-        UE_LOG(LogTemp, Warning, TEXT("BodyType DataAsset Not Found: %s"), *AssetPath);
+        UE_LOG(LogTemp, Warning, TEXT("BodyType DataAsset Not Found: %s"), *BodyTypePath);
         return;
     }
 
-    // 3. 適用 (CDO編集)
+    // CDO (Class Default Object) を APROCharacter として取得
     APROCharacter* CDO = Cast<APROCharacter>(TargetBP->GeneratedClass->GetDefaultObject());
     if (CDO)
     {
@@ -217,6 +212,11 @@ TArray<UActionCard*> UAICharacterToolLibrary::GetAllActionCards()
 
     TArray<FAssetData> AssetList;
     AssetRegistryModule.Get().GetAssets(Filter, AssetList);
+
+    // 名前の昇順に並び替え
+    AssetList.Sort([](const FAssetData& A, const FAssetData& B) {
+        return A.AssetName.LexicalLess(B.AssetName);
+    });
 
     // ロードして配列に追加
     for (const FAssetData& AssetData : AssetList)
