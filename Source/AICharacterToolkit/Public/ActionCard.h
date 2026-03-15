@@ -6,6 +6,7 @@
 #include "ActionCard.generated.h"
 
 class UAnimMontage;
+class UBehaviorTree;
 
 /**
  * アクション実行時の移動タイプ
@@ -84,6 +85,9 @@ public:
         float CooldownTime;
 
     // --- Execution ---
+    /** 実行するBT*/
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Action|Execution")
+        TObjectPtr<class UBehaviorTree> ActionBehavior;
 
     /** 実行時に再生するモーション */
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Action|Execution")

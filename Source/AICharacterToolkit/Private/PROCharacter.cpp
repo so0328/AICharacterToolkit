@@ -1,5 +1,6 @@
 #include "PROCharacter.h"
 #include "PROAIController.h"
+#include "PROThoughtLoggerSubsystem.h"
 #include "Engine/Engine.h"
 
 APROCharacter::APROCharacter()
@@ -39,5 +40,42 @@ void APROCharacter::BeginPlay()
     if (ActionManager && DefaultWeapon)
     {
         ActionManager->EquipWeapon(DefaultWeapon);
+    }
+}
+
+// 思考結果を更新して電波を飛ばす関数
+void APROCharacter::UpdateThoughtLogs(const TArray<FThoughtLogData>& NewLogs)
+{
+    // 結果置き場を最新のデータで上書き
+    CurrentThoughtLogs = NewLogs;
+
+    // データが更新されたと周囲に電波を飛ばす
+    OnThoughtUpdated.Broadcast();
+
+    // Subsystemにログを提出する
+    if (UWorld* World = GetWorld())
+    {
+        if (UPROThoughtLoggerSubsystem* Logger = World->GetSubsystem<UPROThoughtLoggerSubsystem>())
+        {
+            // 固有ID（内部名）
+            FString CharID = GetName();
+
+            // 表示名
+            FString DispName = CharacterDisplayName;
+
+            if (DispName.IsEmpty())
+            {
+#if WITH_EDITOR
+                // エディタ実行中なら，アウトライナーに表示されている名前を取得
+                DispName = GetActorLabel();
+#else
+                // システム内部名を取得
+                DispName = CharID;
+
+#endif
+            }
+
+            Logger->RecordThoughtLog(CharID, DispName, NewLogs);
+        }
     }
 }

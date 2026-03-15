@@ -8,7 +8,15 @@ public class AICharacterToolkit : ModuleRules
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
         PublicDependencyModuleNames.AddRange(new string[] {
-            "Core", "CoreUObject", "Engine", "InputCore", "AIModule", "GameplayTags", "GameplayTasks"
+            "Core", 
+            "CoreUObject", 
+            "Engine", 
+            "InputCore", 
+            "AIModule", 
+            "GameplayTags", 
+            "GameplayTasks",
+            "Json",
+            "JsonUtilities"
         });
     }
 }
