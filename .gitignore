@@ -9,12 +9,12 @@
 *.xcodeproj/
 *.xcworkspace/
 
-# JetBrains Rider / VSCode (念のため)
+# JetBrains Rider / VSCode
 .idea/
 *.sln.DotSettings
 .vscode/
 
-# Unreal Engine Generated Files (重要)
+# Unreal Engine Generated Files
 Binaries/
 Intermediate/
 DerivedDataCache/
@@ -33,3 +33,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# 作成したキャラクターBP
+Content/CreatedCharacters/
