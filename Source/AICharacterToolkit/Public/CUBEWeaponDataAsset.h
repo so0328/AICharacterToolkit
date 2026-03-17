@@ -1,0 +1,51 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataAsset.h"
+#include "GameplayTagContainer.h"
+#include "CUBEWeaponDataAsset.generated.h"
+
+class UTexture2D;
+class AActor;
+
+/*
+ * キャラクターが装備する武器・アイテムの定義データ
+ * UI表示情報、スポーンする実体（Actor）クラスに加え、
+ * AIの意思決定や行動条件に影響を与えるタグ（GameplayTag）を保持する。
+ */
+UCLASS(BlueprintType)
+class AICHARACTERTOOLKIT_API UCUBEWeaponDataAsset : public UPrimaryDataAsset
+{
+    GENERATED_BODY()
+
+public:
+    // --- UI・表示情報 ---
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CUBE|Weapon|UI")
+        FText DisplayName;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CUBE|Weapon|UI")
+        TObjectPtr<UTexture2D> Icon;
+
+    // --- 実体（Actor）とアタッチ設定 ---
+
+    // 実際にワールドへスポーンさせる武器のBlueprintクラス
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CUBE|Weapon|Spawn")
+        TSubclassOf<AActor> WeaponActorClass;
+
+    // 装備先の論理部位名（デフォルト: "MainHand"）
+    // ※ UCUBEBodyTypeDataAsset の AttachmentMap と照合され、最終的なボーン/ソケット名が解決される
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CUBE|Weapon|Spawn")
+        FName AttachPointName = FName("MainHand");
+
+    // アタッチ時のトランスフォーム微調整用
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CUBE|Weapon|Spawn")
+        FTransform RelativeTransform;
+
+    // --- AI制御・認識用データ ---
+
+    // この武器を装備した際にキャラクター（AI）へ付与される特性タグ
+    // （例: "Equipment.Weapon.Sword", "Trait.Damage.Slashing" など）
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CUBE|Weapon|Tags")
+        FGameplayTagContainer OwnedTags;
+};
