@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
@@ -7,12 +7,24 @@
 class USkeletalMesh;
 class UBehaviorTree;
 class UCUBEBodyTypeDataAsset;
-class UCUBEWeaponDataAsset;
+class UCUBEEquipmentDataAsset;
 class UCUBEActionCard;
 
+// --- è¦ç¯„ãƒªã‚¹ãƒˆå®šç¾© ---
+
+UENUM(BlueprintType)
+enum class ECUBENormType : uint8
+{
+    Norm01 UMETA(DisplayName = "è¦ç¯„01ï¼ˆã“ã“ã«æ„å‘³ã‚’æ›¸ãï¼‰"),
+    Norm02 UMETA(DisplayName = "è¦ç¯„02ï¼ˆã“ã“ã«æ„å‘³ã‚’æ›¸ãï¼‰"),
+    Norm03 UMETA(DisplayName = "è¦ç¯„03ï¼ˆã“ã“ã«æ„å‘³ã‚’æ›¸ãï¼‰"),
+    Norm04 UMETA(DisplayName = "è¦ç¯„04ï¼ˆã“ã“ã«æ„å‘³ã‚’æ›¸ãï¼‰"),
+    Norm05 UMETA(DisplayName = "è¦ç¯„05ï¼ˆã“ã“ã«æ„å‘³ã‚’æ›¸ãï¼‰")
+};
+
 /*
- * ƒLƒƒƒ‰ƒNƒ^[‚ÌŒÂ«‚ğ’è‹`‚·‚éƒRƒAEƒf[ƒ^ƒAƒZƒbƒg
- * ƒGƒfƒBƒ^UI‚Åİ’è‚³‚ê‚½Šeíƒpƒ‰ƒ[ƒ^‚ğ•Û‚µACUBECharacter ‚É’“ü‚³‚ê‚é
+ * ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã®å€‹æ€§ã‚’å®šç¾©ã™ã‚‹ã‚³ã‚¢ãƒ»ãƒ‡ãƒ¼ã‚¿ã‚¢ã‚»ãƒƒãƒˆ
+ * ã‚¨ãƒ‡ã‚£ã‚¿UIã§è¨­å®šã•ã‚ŒãŸå„ç¨®ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã‚’ä¿æŒã—ã€CUBECharacter ã«æ³¨å…¥ã•ã‚Œã‚‹
  */
 UCLASS(BlueprintType)
 class AICHARACTERTOOLKIT_API UCUBECharacterData : public UPrimaryDataAsset
@@ -20,25 +32,44 @@ class AICHARACTERTOOLKIT_API UCUBECharacterData : public UPrimaryDataAsset
     GENERATED_BODY()
 
 public:
-    // --- Šî–{î•ñ ---
+    // --- åŸºæœ¬æƒ…å ± ---
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Data|Basic")
         FString CharacterDisplayName;
 
-    // --- ŠOŒ©EƒAƒjƒ[ƒVƒ‡ƒ“ ---
+    // --- å¤–è¦‹ãƒ»ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ ---
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Data|Visual")
         TObjectPtr<USkeletalMesh> CharacterMesh;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Data|Visual")
         TObjectPtr<UCUBEBodyTypeDataAsset> BodyType;
 
-    // --- AIEƒƒWƒbƒN ---
+    // --- AIãƒ»ãƒ­ã‚¸ãƒƒã‚¯ ---
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Data|AI")
         TObjectPtr<UBehaviorTree> AIBehavior;
 
-    // --- ‘•”õEƒAƒNƒVƒ‡ƒ“ ---
+    // --- è£…å‚™ãƒ»ã‚¢ã‚¯ã‚·ãƒ§ãƒ³ ---
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Data|Equipment")
-        TObjectPtr<UCUBEWeaponDataAsset> DefaultWeapon;
+        TObjectPtr<UCUBEEquipmentDataAsset> DefaultEquipment;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Data|Action")
-        TArray<TObjectPtr<UCUBEActionCard>> ActionDeck;
+        TArray<TObjectPtr<UCUBEActionCard>> InnateActions;
+
+    // --- æ€§æ ¼ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ ---
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Personality")
+        int32 Proactive;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Personality")
+        int32 Conservative;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Personality")
+        int32 Rational;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Personality")
+        int32 Coorperative;
+
+    // --- è¦ç¯„ï¼ˆä»®å®Ÿè£…ï¼‰ ---
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Norms")
+        TSet<ECUBENormType> ActiveNorms;
 };

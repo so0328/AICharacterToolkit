@@ -3,9 +3,10 @@
 #include "CUBEActionManagerComponent.h"
 #include "CUBECharacterData.h" // 共通DAのヘッダ
 #include "CUBEBodyTypeDataAsset.h"
-#include "CUBEWeaponDataAsset.h"
+#include "CUBEEquipmentDataAsset.h"
 #include "CUBEThoughtLoggerSubsystem.h"
 #include "AIController.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 ACUBECharacter::ACUBECharacter()
 {
@@ -103,18 +104,18 @@ void ACUBECharacter::ApplyCharacterData()
     }
 
     // 新しい武器をスポーンしてアタッチ（プレビュー用）
-    if (CharacterData->DefaultWeapon && CharacterData->BodyType)
+    if (CharacterData->DefaultEquipment && CharacterData->BodyType)
     {
         // ゲームプレイ中（BeginPlay以降）はプレビュー武器をスポーンしない
         if (HasActorBegunPlay()) return;
 
-        if (CharacterData->DefaultWeapon->WeaponActorClass && GetWorld())
+        if (CharacterData->DefaultEquipment->EquipmentActorClass && GetWorld())
         {
             FActorSpawnParameters SpawnParams;
             SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
             AActor* SpawnedWeapon = GetWorld()->SpawnActor<AActor>(
-                CharacterData->DefaultWeapon->WeaponActorClass,
+                CharacterData->DefaultEquipment->EquipmentActorClass,
                 FVector::ZeroVector,
                 FRotator::ZeroRotator,
                 SpawnParams
@@ -122,17 +123,17 @@ void ACUBECharacter::ApplyCharacterData()
 
             if (SpawnedWeapon)
             {
-                // プレビュー用であることを証明する名札（タグ）を付ける
+                // プレビュー用であることを示すタグを付ける
                 SpawnedWeapon->Tags.Add(FName("PreviewWeapon"));
 
-                FString AttachKey = CharacterData->DefaultWeapon->AttachPointName.ToString();
+                FString AttachKey = CharacterData->DefaultEquipment->AttachPointName.ToString();
                 FName* TargetSocketName = CharacterData->BodyType->AttachmentMap.Find(AttachKey);
 
                 if (TargetSocketName)
                 {
                     FAttachmentTransformRules AttachRules(EAttachmentRule::SnapToTarget, true);
                     SpawnedWeapon->AttachToComponent(GetMesh(), AttachRules, *TargetSocketName);
-                    SpawnedWeapon->SetActorRelativeTransform(CharacterData->DefaultWeapon->RelativeTransform);
+                    SpawnedWeapon->SetActorRelativeTransform(CharacterData->DefaultEquipment->RelativeTransform);
                 }
                 else
                 {
@@ -174,10 +175,10 @@ void ACUBECharacter::BeginPlay()
         SpawnDefaultController();
     }
 
-    // DAの初期武装データをもとに装備をセットアップ
-    if (ActionManager && CharacterData && CharacterData->DefaultWeapon)
+    // 武器を装備していなくても基本アクションをセットする
+    if (ActionManager && CharacterData)
     {
-        ActionManager->EquipWeapon(CharacterData->DefaultWeapon);
+        ActionManager->EquipWeapon(CharacterData->DefaultEquipment);
     }
 }
 

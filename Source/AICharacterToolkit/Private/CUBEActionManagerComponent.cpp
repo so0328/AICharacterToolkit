@@ -2,20 +2,22 @@
 #include "CUBECharacter.h"
 #include "CUBECharacterData.h"
 #include "CUBEBodyTypeDataAsset.h"
-#include "CUBEWeaponDataAsset.h"
+#include "CUBEEquipmentDataAsset.h"
 #include "GameFramework/Character.h"
 
 UCUBEActionManagerComponent::UCUBEActionManagerComponent()
 {
     PrimaryComponentTick.bCanEverTick = false;
     CurrentWeaponActor = nullptr;
+    CurrentEquipmentData = nullptr;
+    CurrentActiveAction = nullptr;
 }
 
 /* * ---------------------------------------------------------
  * 装備管理
  * ---------------------------------------------------------
  */
-void UCUBEActionManagerComponent::EquipWeapon(const UCUBEWeaponDataAsset* NewWeaponData)
+void UCUBEActionManagerComponent::EquipWeapon(const UCUBEEquipmentDataAsset* NewEquipmentData)
 {
     // CUBECharacterとして取得し、DataAssetへのアクセスを確保する
     ACUBECharacter* OwnerCharacter = Cast<ACUBECharacter>(GetOwner());
@@ -24,24 +26,28 @@ void UCUBEActionManagerComponent::EquipWeapon(const UCUBEWeaponDataAsset* NewWea
         return;
     }
 
-    // 1. 既存武器の破棄と状態の初期化
+    // 既存武器の破棄と状態の初期化
     if (CurrentWeaponActor)
     {
         CurrentWeaponActor->Destroy();
         CurrentWeaponActor = nullptr;
     }
     ActiveTags.Reset();
+    CurrentEquipmentData = nullptr;
 
-    // 2. データがなければ「素手」として終了
-    if (!NewWeaponData)
+    // データがなければ「素手」扱いとし，手札だけ更新して終了
+    if (!NewEquipmentData)
     {
+        UpdateActiveDeck();
         return;
     }
 
-    // 3. ソケット名の動的解決 (Data-Driven Attachment)
-    FName TargetSocketName = NewWeaponData->AttachPointName;
+    // 拡張手札展開のためにデータを保持
+    CurrentEquipmentData = NewEquipmentData;
 
-    // 体格データが存在する場合、論理部位名（例: "MainHand"）から実際のボーン名（例: "hand_r"）を引く
+    // ソケット名の動的解決 (Data-Driven Attachment)
+    FName TargetSocketName = NewEquipmentData->AttachPointName;
+
     if (OwnerCharacter->CharacterData && OwnerCharacter->CharacterData->BodyType)
     {
         const TMap<FString, FName>& AttachMap = OwnerCharacter->CharacterData->BodyType->AttachmentMap;
@@ -53,14 +59,14 @@ void UCUBEActionManagerComponent::EquipWeapon(const UCUBEWeaponDataAsset* NewWea
         }
     }
 
-    // 4. 武器のスポーンとアタッチ
-    if (NewWeaponData->WeaponActorClass)
+    // 装備品のスポーンとアタッチ
+    if (NewEquipmentData->EquipmentActorClass)
     {
         FActorSpawnParameters SpawnParams;
         SpawnParams.Owner = OwnerCharacter;
         SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-        CurrentWeaponActor = GetWorld()->SpawnActor<AActor>(NewWeaponData->WeaponActorClass, SpawnParams);
+        CurrentWeaponActor = GetWorld()->SpawnActor<AActor>(NewEquipmentData->EquipmentActorClass, SpawnParams);
 
         if (CurrentWeaponActor)
         {
@@ -70,10 +76,41 @@ void UCUBEActionManagerComponent::EquipWeapon(const UCUBEWeaponDataAsset* NewWea
                 TargetSocketName
             );
 
-            CurrentWeaponActor->SetActorRelativeTransform(NewWeaponData->RelativeTransform);
+            CurrentWeaponActor->SetActorRelativeTransform(NewEquipmentData->RelativeTransform);
         }
     }
 
-    // 5. AI認識用タグの更新
-    ActiveTags.AppendTags(NewWeaponData->OwnedTags);
+    // AI認識用タグの更新
+    ActiveTags.AppendTags(NewEquipmentData->OwnedTags);
+
+    // 手札の最新化処理を呼び出す
+    UpdateActiveDeck();
+}
+
+/* * ---------------------------------------------------------
+ * アクション手札管理
+ * ---------------------------------------------------------
+ */
+void UCUBEActionManagerComponent::UpdateActiveDeck()
+{
+    // 現在の手札リストを初期化する
+    ActiveActionDeck.Reset();
+
+    ACUBECharacter* OwnerCharacter = Cast<ACUBECharacter>(GetOwner());
+    if (!OwnerCharacter)
+    {
+        return;
+    }
+
+    // 基本手札の読み込みと追加
+    if (OwnerCharacter->CharacterData)
+    {
+        ActiveActionDeck.Append(OwnerCharacter->CharacterData->InnateActions);
+    }
+
+    // 拡張手札の読み込みと追加
+    if (CurrentEquipmentData)
+    {
+        ActiveActionDeck.Append(CurrentEquipmentData->GrantedActions);
+    }
 }

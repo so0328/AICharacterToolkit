@@ -5,7 +5,8 @@
 #include "GameplayTagContainer.h"
 #include "CUBEActionManagerComponent.generated.h"
 
-class UCUBEWeaponDataAsset;
+class UCUBEEquipmentDataAsset;
+class UCUBEActionCard;
 
 /*
  * C.U.B.E. キャラクターのアクション・装備状態を管理するコンポーネント
@@ -21,16 +22,39 @@ public:
 
     // --- Equipment Management ---
 
-    // データアセットに基づき武器をスポーンし、体格データに合わせたソケットへアタッチする
+    // データアセットに基づき装備品をスポーンし、体格データに合わせたソケットへアタッチする
+    // 完了後自動的に UpdateActiveDeck()を呼び出して手札を最新化する
     UFUNCTION(BlueprintCallable, Category = "CUBE|Equipment")
-        void EquipWeapon(const UCUBEWeaponDataAsset* NewWeaponData);
+        void EquipWeapon(const UCUBEEquipmentDataAsset* NewEquipmentData);
 
-    // --- State ---
+    // --- Action Deck Management ---
 
-    UPROPERTY(BlueprintReadOnly, Category = "CUBE|State")
+    // キャラクターの基本手札と，現在の装備品からの拡張手札を合成し，ActiveActionDeckを更新する
+    UFUNCTION(BlueprintCallable, Category = "CUBE|Action")
+        void UpdateActiveDeck();
+
+    // --- State: Action ---
+
+    // 思考・実行用：現在使用可能なすべてのアクションカード（基本手札＋拡張手札）
+    UPROPERTY(BlueprintReadOnly, Category = "CUBE|State|Action")
+        TArray <TObjectPtr<UCUBEActionCard>> ActiveActionDeck;
+
+    // 実行用：CoreBT(BTService_CUBE_EvaluateAction)によって選ばれた，現在実行すべきアクションカード
+    // 実行完了後，Nullにリセットされる
+    UPROPERTY(BlueprintReadWrite, Category = "CUBE|State|Action")
+        TObjectPtr<UCUBEActionCard> CurrentActiveAction;
+
+    // --- State: Equipment & Tags ---
+
+    // 現在装備している実体アクター
+    UPROPERTY(BlueprintReadOnly, Category = "CUBE|State|Equipment")
         TObjectPtr<AActor> CurrentWeaponActor;
 
+    // UpdateActiveDeck() で拡張手札を読み込むために保持しておくDAのキャッシュ
+    UPROPERTY(BlueprintReadOnly, Category = "CUBE|State|Equipment")
+        TObjectPtr<const UCUBEEquipmentDataAsset> CurrentEquipmentData;
+
     // 現在AIが認識している自身の状態・特性タグ（武器由来のタグ等を含む）
-    UPROPERTY(BlueprintReadOnly, Category = "CUBE|State")
+    UPROPERTY(BlueprintReadOnly, Category = "CUBE|State|Tags")
         FGameplayTagContainer ActiveTags;
 };

@@ -4,9 +4,10 @@
 #include "AIController.h"
 #include "CUBECharacter.h"
 #include "CUBECharacterData.h" // デッキの取得に必要
-#include "CUBEVirtualEmulatorComponent.h"
 #include "CUBEActionCard.h"
+#include "CUBEActionManagerComponent.h"
 #include "GameplayTagContainer.h"
+#include "CUBEVirtualEmulatorComponent.h"
 
 UBTService_CUBE_EvaluateActions::UBTService_CUBE_EvaluateActions()
 {
@@ -35,7 +36,11 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
     // データ駆動：DAがセットされていない場合は評価不可
     if (!CUBEChar || !CUBEChar->CharacterData) return;
 
-    // 1. コンテキストの構築
+    // ActionManagerの取得
+    UCUBEActionManagerComponent* ActionManager = CUBEChar->ActionManager;
+    if (!ActionManager) return;
+
+    // コンテキストの構築
     FCUBEScoreContext Context;
     Context.OwnerActor = CUBEChar;
     Context.TargetActor = Cast<AActor>(BlackboardComp->GetValueAsObject(TargetActorKey.SelectedKeyName));
@@ -45,12 +50,13 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
         Context.DistanceToTarget = CUBEChar->GetDistanceTo(Context.TargetActor);
     }
 
-    // 2. 最適カードの探索
+    // 最適カードの探索
     UCUBEActionCard* BestCard = nullptr;
     float HighestScore = -1.0f;
 
-    // キャラクターではなくDAからデッキを取得
-    const TArray<TObjectPtr<UCUBEActionCard>>& Deck = CUBEChar->CharacterData->ActionDeck;
+    // Managerからアクションデッキを取得
+    const TArray<TObjectPtr<UCUBEActionCard>>& Deck = ActionManager->ActiveActionDeck;
+    // const TArray<TObjectPtr<UCUBEActionCard>>& Deck = CUBEChar->CharacterData->InnateActions;
     TArray<FCUBEThoughtLogData> TempLogs;
 
     // エミュレーターの取得
@@ -90,7 +96,7 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
 
     CUBEChar->UpdateThoughtLogs(TempLogs);
 
-    // 3. Blackboardの更新とサブツリーの切り替え
+    // Blackboardの更新とサブツリーの切り替え
     UCUBEActionCard* CurrentBest = Cast<UCUBEActionCard>(BlackboardComp->GetValueAsObject(BestActionCardKey.SelectedKeyName));
 
     if (BestCard != CurrentBest)
@@ -104,4 +110,7 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
             OwnerComp.SetDynamicSubtree(SlotTag, BestCard->ActionBehavior);
         }
     }
+
+    // アクションの決定を通知する
+    ActionManager->CurrentActiveAction = BestCard;
 }

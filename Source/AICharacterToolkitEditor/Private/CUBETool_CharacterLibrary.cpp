@@ -1,8 +1,8 @@
-#include "CUBETool_CharacterLibrary.h"
+ï»¿#include "CUBETool_CharacterLibrary.h"
 #include "CUBECharacterData.h"
 
 #include "CUBEBodyTypeDataAsset.h"
-#include "CUBEWeaponDataAsset.h"
+#include "CUBEEquipmentDataAsset.h"
 #include "CUBEActionCard.h"
 
 #include "AssetRegistry/AssetRegistryModule.h"
@@ -13,7 +13,7 @@
 #include "BehaviorTree/BehaviorTree.h"
 
 /* * ---------------------------------------------------------
- * DataAsset ¶¬ˆ—
+ * DataAsset ç”Ÿæˆå‡¦ç†
  * ---------------------------------------------------------
  */
 void UCUBETool_CharacterLibrary::CreateAICharacterData(
@@ -21,42 +21,61 @@ void UCUBETool_CharacterLibrary::CreateAICharacterData(
     FString MeshPath,
     FString BodyTypePath,
     FString BTPath,
-    UCUBEWeaponDataAsset* WeaponData,
-    const TArray<UCUBEActionCard*>& ActionCards)
+    UCUBEEquipmentDataAsset* EquipmentData,
+    const TArray<UCUBEActionCard*>& ActionCards,
+    int32 Proactive,
+    int32 Conservative,
+    int32 Rational,
+    int32 Coorperative,
+    TSet<ECUBENormType> ActiveNorms
+)
 {
     const FString FolderPath = TEXT("/Game/Data/DataAssets/Characters");
     const FString AssetName = FString::Printf(TEXT("DA_%s"), *CharacterName);
     const FString PackagePath = FolderPath / AssetName;
 
-    // d•¡ƒ`ƒFƒbƒN
+    // é‡è¤‡ãƒã‚§ãƒƒã‚¯
     if (FindPackage(nullptr, *PackagePath))
     {
         FMessageDialog::Open(EAppMsgType::Ok, FText::FromString(TEXT("Error: Asset already exists!")));
         return;
     }
 
-    // DataAssetƒtƒ@ƒNƒgƒŠ[‚Ìİ’è
+    // DataAssetãƒ•ã‚¡ã‚¯ãƒˆãƒªãƒ¼ã®è¨­å®š
     IAssetTools& AssetTools = FModuleManager::LoadModuleChecked<FAssetToolsModule>("AssetTools").Get();
     UDataAssetFactory* Factory = NewObject<UDataAssetFactory>();
     Factory->SupportedClass = UCUBECharacterData::StaticClass();
 
-    // ƒAƒZƒbƒg‚Ì¶¬
+    // ã‚¢ã‚»ãƒƒãƒˆã®ç”Ÿæˆ
     UObject* NewAsset = AssetTools.CreateAsset(AssetName, FolderPath, UCUBECharacterData::StaticClass(), Factory);
     UCUBECharacterData* CharacterData = Cast<UCUBECharacterData>(NewAsset);
 
     if (CharacterData)
     {
-        // ŠeíƒpƒX‚©‚çƒAƒZƒbƒg‚ğƒ[ƒh‚µ‚ÄDA‚ÉŠi”[
+        // åå‰ï¼Œãƒ¡ãƒƒã‚·ãƒ¥ï¼Œä½“æ ¼ï¼ŒBT
+        // å„ç¨®ãƒ‘ã‚¹ã‹ã‚‰ã‚¢ã‚»ãƒƒãƒˆã‚’ãƒ­ãƒ¼ãƒ‰ã—ã¦DAã«æ ¼ç´
         CharacterData->CharacterDisplayName = CharacterName;
         CharacterData->CharacterMesh = LoadObject<USkeletalMesh>(nullptr, *MeshPath);
         CharacterData->BodyType = LoadObject<UCUBEBodyTypeDataAsset>(nullptr, *BodyTypePath);
         CharacterData->AIBehavior = LoadObject<UBehaviorTree>(nullptr, *BTPath);
 
-        // ƒIƒuƒWƒFƒNƒgQÆ‚ğ‚»‚Ì‚Ü‚ÜŠi”[
-        CharacterData->DefaultWeapon = WeaponData;
-        CharacterData->ActionDeck = ActionCards;
+        // æ­¦å™¨ï¼Œã‚¢ã‚¯ã‚·ãƒ§ãƒ³
+        CharacterData->DefaultEquipment = EquipmentData;
+        CharacterData->InnateActions = ActionCards;
 
-        // •ÏX‚ğƒ}[ƒN‚µ‚ÄƒGƒfƒBƒ^‚É•Û‘¶‚ğ‘£‚·
+        // æ€§æ ¼
+        CharacterData->Proactive = Proactive;
+        CharacterData->Conservative = Conservative;
+        CharacterData->Rational = Rational;
+        CharacterData->Coorperative = Coorperative;
+
+        // è¦ç¯„ã®è‡ªå‹•è¨­å®šï¼ˆä»®ï¼‰
+
+        int32 TotalPersonality = Proactive + Conservative + Rational + Coorperative;
+
+        CharacterData->ActiveNorms = ActiveNorms;
+
+        // å¤‰æ›´ã‚’ãƒãƒ¼ã‚¯ã—ã¦ã‚¨ãƒ‡ã‚£ã‚¿ã«ä¿å­˜ã‚’ä¿ƒã™
         CharacterData->MarkPackageDirty();
 
         FString Msg = FString::Printf(TEXT("Success! Character Data '%s' created."), *CharacterName);
@@ -65,7 +84,7 @@ void UCUBETool_CharacterLibrary::CreateAICharacterData(
 }
 
 /* * ---------------------------------------------------------
- * ƒAƒZƒbƒgæ“¾ˆ—
+ * ã‚¢ã‚»ãƒƒãƒˆå–å¾—å‡¦ç†
  * ---------------------------------------------------------
  */
 TArray<UCUBEActionCard*> UCUBETool_CharacterLibrary::GetAllActionCards()
@@ -86,7 +105,7 @@ TArray<UCUBEActionCard*> UCUBETool_CharacterLibrary::GetAllActionCards()
 
     for (const FAssetData& AssetData : AssetList)
     {
-        // UCUBEActionCard ‚ÉƒLƒƒƒXƒg‚·‚é
+        // UCUBEActionCard ã«ã‚­ãƒ£ã‚¹ãƒˆã™ã‚‹
         if (UCUBEActionCard* Card = Cast<UCUBEActionCard>(AssetData.GetAsset()))
         {
             Result.Add(Card);
@@ -108,7 +127,7 @@ TArray<UCUBEBodyTypeDataAsset*> UCUBETool_CharacterLibrary::GetAllBodyTypeDataAs
     TArray<FAssetData> AssetList;
     AssetRegistryModule.Get().GetAssets(Filter, AssetList);
 
-    // ƒAƒZƒbƒg–¼iƒAƒ‹ƒtƒ@ƒxƒbƒg‡j‚Åƒ\[ƒg
+    // ã‚¢ã‚»ãƒƒãƒˆåï¼ˆã‚¢ãƒ«ãƒ•ã‚¡ãƒ™ãƒƒãƒˆé †ï¼‰ã§ã‚½ãƒ¼ãƒˆ
     AssetList.Sort([](const FAssetData& A, const FAssetData& B) {
         return A.AssetName.LexicalLess(B.AssetName);
         });
@@ -124,26 +143,26 @@ TArray<UCUBEBodyTypeDataAsset*> UCUBETool_CharacterLibrary::GetAllBodyTypeDataAs
     return Result;
 }
 
-TArray<UCUBEWeaponDataAsset*> UCUBETool_CharacterLibrary::GetAllWeaponDataAssets()
+TArray<UCUBEEquipmentDataAsset*> UCUBETool_CharacterLibrary::GetAllEquipmentDataAssets()
 {
-    TArray<UCUBEWeaponDataAsset*> Result;
+    TArray<UCUBEEquipmentDataAsset*> Result;
     FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
 
     FARFilter Filter;
-    Filter.ClassPaths.Add(UCUBEWeaponDataAsset::StaticClass()->GetClassPathName());
+    Filter.ClassPaths.Add(UCUBEEquipmentDataAsset::StaticClass()->GetClassPathName());
     Filter.bRecursiveClasses = true;
 
     TArray<FAssetData> AssetList;
     AssetRegistryModule.Get().GetAssets(Filter, AssetList);
 
-    // ƒAƒZƒbƒg–¼iƒAƒ‹ƒtƒ@ƒxƒbƒg‡j‚Åƒ\[ƒg
+    // ã‚¢ã‚»ãƒƒãƒˆåï¼ˆã‚¢ãƒ«ãƒ•ã‚¡ãƒ™ãƒƒãƒˆé †ï¼‰ã§ã‚½ãƒ¼ãƒˆ
     AssetList.Sort([](const FAssetData& A, const FAssetData& B) {
         return A.AssetName.LexicalLess(B.AssetName);
         });
 
     for (const FAssetData& AssetData : AssetList)
     {
-        if (UCUBEWeaponDataAsset* WeaponData = Cast<UCUBEWeaponDataAsset>(AssetData.GetAsset()))
+        if (UCUBEEquipmentDataAsset* WeaponData = Cast<UCUBEEquipmentDataAsset>(AssetData.GetAsset()))
         {
             Result.Add(WeaponData);
         }

@@ -5,7 +5,7 @@
 #include "CUBETool_CharacterLibrary.generated.h"
 
 class UCUBECharacterData;
-class UCUBEWeaponDataAsset;
+class UCUBEEquipmentDataAsset;
 class UCUBEActionCard;
 class UAIBodyTypeDataAsset;
 class UBehaviorTree;
@@ -30,8 +30,13 @@ public:
             FString MeshPath,
             FString BodyTypePath,
             FString BTPath,
-            UCUBEWeaponDataAsset* WeaponData,
-            const TArray<UCUBEActionCard*>& ActionCards
+            UCUBEEquipmentDataAsset* EquipmentData,
+            const TArray<UCUBEActionCard*>& ActionCards,
+            int32 Proactive,
+            int32 Conservative,
+            int32 Rational,
+            int32 Coorperative,
+            TSet<ECUBENormType> ActiveNorms
         );
 
     /*
@@ -46,5 +51,5 @@ public:
 
     // プロジェクト内のすべての武器データ(DA)を取得する
     UFUNCTION(BlueprintCallable, Category = "CUBE|Data")
-        static TArray<UCUBEWeaponDataAsset*> GetAllWeaponDataAssets();
+        static TArray<UCUBEEquipmentDataAsset*> GetAllEquipmentDataAssets();
 };
