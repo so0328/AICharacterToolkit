@@ -7,7 +7,7 @@
 
 class UTexture2D;
 class AActor;
-class UCUBEActionCard;
+class UCUBEActionDefinition;
 
 /*
  * キャラクターが装備する武器・アイテムの定義データ
@@ -52,5 +52,5 @@ public:
     // 拡張手札
     // この装備を身に着けた際に，AIの思考リストに動的に追加されるアクション
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CUBE|Equipment|Actions")
-        TArray<TObjectPtr<UCUBEActionCard>> GrantedActions;
+        TArray<TObjectPtr<UCUBEActionDefinition>> EquipmentActions;
 };

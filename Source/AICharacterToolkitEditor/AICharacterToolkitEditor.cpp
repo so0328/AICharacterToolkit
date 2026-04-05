@@ -36,7 +36,7 @@ void FAICharacterToolkitEditorModule::RegisterStyle()
     StyleSet->SetContentRoot(ResourcesPath);
 
     StyleSet->Set("AICharacterToolkit.Icon", new FSlateImageBrush(
-        StyleSet->RootToContentDir(TEXT("Icon_AI.png")),
+        StyleSet->RootToContentDir(TEXT("Icon_CUBE.png")),
         FVector2D(40.0f, 40.0f)
     ));
 

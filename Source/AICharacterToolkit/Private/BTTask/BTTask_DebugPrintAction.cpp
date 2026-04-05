@@ -1,6 +1,6 @@
 #include "BTTask/BTTask_DebugPrintAction.h"
 #include "BehaviorTree/BlackboardComponent.h"
-#include "CUBEActionCard.h"
+#include "CUBEActionDefinition.h"
 #include "Engine/Engine.h"
 
 UBTTask_DebugPrintAction::UBTTask_DebugPrintAction()
@@ -8,7 +8,7 @@ UBTTask_DebugPrintAction::UBTTask_DebugPrintAction()
     NodeName = "Debug Print Action Card";
 
     // エディタのドロップダウンで選択できるBlackboardのキーを、Object型（UCUBEActionCard）のみに制限する
-    BlackboardKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTTask_DebugPrintAction, BlackboardKey), UCUBEActionCard::StaticClass());
+    BlackboardKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTTask_DebugPrintAction, BlackboardKey), UCUBEActionDefinition::StaticClass());
 }
 
 EBTNodeResult::Type UBTTask_DebugPrintAction::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
@@ -20,13 +20,13 @@ EBTNodeResult::Type UBTTask_DebugPrintAction::ExecuteTask(UBehaviorTreeComponent
     }
 
     // Blackboardからキーに設定されたオブジェクトを取得し、UCUBEActionCardにキャスト
-    UCUBEActionCard* ActionCard = Cast<UCUBEActionCard>(BlackboardComp->GetValueAsObject(BlackboardKey.SelectedKeyName));
+    UCUBEActionDefinition* ActionDef = Cast<UCUBEActionDefinition>(BlackboardComp->GetValueAsObject(BlackboardKey.SelectedKeyName));
 
     FString ActionNameStr = TEXT("None");
-    if (ActionCard)
+    if (ActionDef)
     {
         // 取得成功したらActionNameを文字列に変換
-        ActionNameStr = ActionCard->ActionName.ToString();
+        ActionNameStr = ActionDef->ActionName.ToString();
     }
 
     // 表示するメッセージを作成

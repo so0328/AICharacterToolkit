@@ -8,7 +8,7 @@ class USkeletalMesh;
 class UBehaviorTree;
 class UCUBEBodyTypeDataAsset;
 class UCUBEEquipmentDataAsset;
-class UCUBEActionCard;
+class UCUBEActionDefinition;
 
 // --- 規範リスト定義 ---
 
@@ -53,7 +53,7 @@ public:
         TObjectPtr<UCUBEEquipmentDataAsset> DefaultEquipment;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Data|Action")
-        TArray<TObjectPtr<UCUBEActionCard>> InnateActions;
+        TArray<TObjectPtr<UCUBEActionDefinition>> InnateActions;
 
     // --- 性格パラメータ ---
 

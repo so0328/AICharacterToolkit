@@ -8,9 +8,8 @@
 UCUBEActionManagerComponent::UCUBEActionManagerComponent()
 {
     PrimaryComponentTick.bCanEverTick = false;
-    CurrentWeaponActor = nullptr;
+    CurrentEquipmentActor = nullptr;
     CurrentEquipmentData = nullptr;
-    CurrentActiveAction = nullptr;
 }
 
 /* * ---------------------------------------------------------
@@ -27,10 +26,10 @@ void UCUBEActionManagerComponent::EquipWeapon(const UCUBEEquipmentDataAsset* New
     }
 
     // 既存武器の破棄と状態の初期化
-    if (CurrentWeaponActor)
+    if (CurrentEquipmentActor)
     {
-        CurrentWeaponActor->Destroy();
-        CurrentWeaponActor = nullptr;
+        CurrentEquipmentActor->Destroy();
+        CurrentEquipmentActor = nullptr;
     }
     ActiveTags.Reset();
     CurrentEquipmentData = nullptr;
@@ -66,17 +65,17 @@ void UCUBEActionManagerComponent::EquipWeapon(const UCUBEEquipmentDataAsset* New
         SpawnParams.Owner = OwnerCharacter;
         SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-        CurrentWeaponActor = GetWorld()->SpawnActor<AActor>(NewEquipmentData->EquipmentActorClass, SpawnParams);
+        CurrentEquipmentActor = GetWorld()->SpawnActor<AActor>(NewEquipmentData->EquipmentActorClass, SpawnParams);
 
-        if (CurrentWeaponActor)
+        if (CurrentEquipmentActor)
         {
-            CurrentWeaponActor->AttachToComponent(
+            CurrentEquipmentActor->AttachToComponent(
                 OwnerCharacter->GetMesh(),
                 FAttachmentTransformRules::SnapToTargetNotIncludingScale,
                 TargetSocketName
             );
 
-            CurrentWeaponActor->SetActorRelativeTransform(NewEquipmentData->RelativeTransform);
+            CurrentEquipmentActor->SetActorRelativeTransform(NewEquipmentData->RelativeTransform);
         }
     }
 
@@ -94,7 +93,7 @@ void UCUBEActionManagerComponent::EquipWeapon(const UCUBEEquipmentDataAsset* New
 void UCUBEActionManagerComponent::UpdateActiveDeck()
 {
     // 現在の手札リストを初期化する
-    ActiveActionDeck.Reset();
+    // ActiveActionDeck.Reset();
 
     ACUBECharacter* OwnerCharacter = Cast<ACUBECharacter>(GetOwner());
     if (!OwnerCharacter)
@@ -102,15 +101,82 @@ void UCUBEActionManagerComponent::UpdateActiveDeck()
         return;
     }
 
-    // 基本手札の読み込みと追加
+    // 基本・装備アクションのみを配列から削除し，FEアクションの手札は残す
+    ActiveActionDeck.RemoveAll([](const FCUBEActionContext& Context) {
+        return Context.SourceType == ECUBEActionSource::Innate || Context.SourceType == ECUBEActionSource::Equipment;
+    });
+
+    // 基本アクションのContextを作成して追加
     if (OwnerCharacter->CharacterData)
     {
-        ActiveActionDeck.Append(OwnerCharacter->CharacterData->InnateActions);
+        for (const UCUBEActionDefinition* Def : OwnerCharacter->CharacterData->InnateActions)
+        {
+            if (Def)
+            {
+                FCUBEActionContext NewContext;
+                NewContext.Definition = Def;
+                NewContext.OwnerActor = OwnerCharacter;
+                NewContext.SourceType = ECUBEActionSource::Innate;
+                ActiveActionDeck.Add(NewContext);
+            }
+        }
     }
 
-    // 拡張手札の読み込みと追加
+    // 拡張アクションのContextを作成して追加
     if (CurrentEquipmentData)
     {
-        ActiveActionDeck.Append(CurrentEquipmentData->GrantedActions);
+        for (const UCUBEActionDefinition* Def : CurrentEquipmentData->EquipmentActions)
+        {
+            if (Def)
+            {
+                FCUBEActionContext NewContext;
+                NewContext.Definition = Def;
+                NewContext.OwnerActor = OwnerCharacter;
+                NewContext.SourceType = ECUBEActionSource::Equipment;
+                ActiveActionDeck.Add(NewContext);
+            }
+        }
     }
+}
+
+void UCUBEActionManagerComponent::CleanUpExpiredActions()
+{
+    float CurrentTime = GetWorld()->GetTimeSeconds();
+
+    // 有効期限が切れているものを削除
+    ActiveActionDeck.RemoveAll([CurrentTime](const FCUBEActionContext& Context) {
+        return Context.ExpirationTime > 0.0f && CurrentTime > Context.ExpirationTime;
+    });
+}
+
+void UCUBEActionManagerComponent::AddOrUpdateAction(const UCUBEActionDefinition* ActionDef, ECUBEActionSource SourceType, float Lifespan, AActor* TargetActor, FVector TargetLocation)
+{
+    if (!ActionDef) return;
+
+    float CurrentTime = GetWorld()->GetTimeSeconds();
+    float NewExpiration = (Lifespan > 0.0f) ? (CurrentTime + Lifespan) : 0.0f;
+
+    // 重複チェック
+    for (FCUBEActionContext& Context : ActiveActionDeck)
+    {
+        if (Context.Definition == ActionDef && Context.SourceType == SourceType)
+        {
+            // すでに持っている場合は、寿命とターゲット情報だけを最新に上書き（延長）する
+            Context.ExpirationTime = NewExpiration;
+            Context.TargetActor = TargetActor;
+            Context.TargetLocation = TargetLocation;
+            return;
+        }
+    }
+
+    // 新規追加
+    FCUBEActionContext NewContext;
+    NewContext.Definition = ActionDef;
+    NewContext.OwnerActor = GetOwner();
+    NewContext.TargetActor = TargetActor;
+    NewContext.TargetLocation = TargetLocation;
+    NewContext.SourceType = SourceType;
+    NewContext.ExpirationTime = NewExpiration;
+
+    ActiveActionDeck.Add(NewContext);
 }

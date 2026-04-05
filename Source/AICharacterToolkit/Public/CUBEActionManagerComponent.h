@@ -3,14 +3,14 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "GameplayTagContainer.h"
+#include "CUBEActionDefinition.h"
 #include "CUBEActionManagerComponent.generated.h"
 
 class UCUBEEquipmentDataAsset;
-class UCUBEActionCard;
 
 /*
- * C.U.B.E. キャラクターのアクション・装備状態を管理するコンポーネント
- * 武器のスポーン・アタッチ、および付随するタグ（AI認識用）の付与・解除を担う。
+ * キャラクターのアクション・装備状態を管理するコンポーネント
+ * 装備品のスポーン・アタッチ、タグ（AI認識用）の付与・解除を担う
  */
 UCLASS(ClassGroup = (CUBE), meta = (BlueprintSpawnableComponent))
 class AICHARACTERTOOLKIT_API UCUBEActionManagerComponent : public UActorComponent
@@ -33,22 +33,29 @@ public:
     UFUNCTION(BlueprintCallable, Category = "CUBE|Action")
         void UpdateActiveDeck();
 
+    // 有効期限の切れたFEアクション（環境から与えられるアクション）を削除する
+    UFUNCTION(BlueprintCallable, Category = "CUBE|Action")
+        void CleanUpExpiredActions();
+
+    // 環境などから外部アクションを受け取り，手札に追加する（または有効期限の延長）
+    UFUNCTION(BlueprintCallable, Category = "CUBE|Action")
+        void AddOrUpdateAction(const UCUBEActionDefinition* ActionDef, ECUBEActionSource SourceType, float Lifespan, AActor* TargetActor = nullptr, FVector TargetLocation = FVector::ZeroVector);
+
     // --- State: Action ---
 
-    // 思考・実行用：現在使用可能なすべてのアクションカード（基本手札＋拡張手札）
+    // 思考・実行用：現在使用可能なすべてのアクション（基本アクション＋装備品アクション＋FEアクション）
     UPROPERTY(BlueprintReadOnly, Category = "CUBE|State|Action")
-        TArray <TObjectPtr<UCUBEActionCard>> ActiveActionDeck;
+        TArray <FCUBEActionContext> ActiveActionDeck;
 
-    // 実行用：CoreBT(BTService_CUBE_EvaluateAction)によって選ばれた，現在実行すべきアクションカード
-    // 実行完了後，Nullにリセットされる
+    // 実行用：CoreBT(BTService_CUBE_EvaluateAction)によって選ばれた，現在実行すべきアクション
     UPROPERTY(BlueprintReadWrite, Category = "CUBE|State|Action")
-        TObjectPtr<UCUBEActionCard> CurrentActiveAction;
+        FCUBEActionContext CurrentActiveAction;
 
     // --- State: Equipment & Tags ---
 
     // 現在装備している実体アクター
     UPROPERTY(BlueprintReadOnly, Category = "CUBE|State|Equipment")
-        TObjectPtr<AActor> CurrentWeaponActor;
+        TObjectPtr<AActor> CurrentEquipmentActor;
 
     // UpdateActiveDeck() で拡張手札を読み込むために保持しておくDAのキャッシュ
     UPROPERTY(BlueprintReadOnly, Category = "CUBE|State|Equipment")

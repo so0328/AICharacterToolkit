@@ -3,7 +3,7 @@
 
 #include "CUBEBodyTypeDataAsset.h"
 #include "CUBEEquipmentDataAsset.h"
-#include "CUBEActionCard.h"
+#include "CUBEActionDefinition.h"
 
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetToolsModule.h"
@@ -22,7 +22,7 @@ void UCUBETool_CharacterLibrary::CreateAICharacterData(
     FString BodyTypePath,
     FString BTPath,
     UCUBEEquipmentDataAsset* EquipmentData,
-    const TArray<UCUBEActionCard*>& ActionCards,
+    const TArray<UCUBEActionDefinition*>& ActionDefinitions,
     int32 Proactive,
     int32 Conservative,
     int32 Rational,
@@ -61,7 +61,7 @@ void UCUBETool_CharacterLibrary::CreateAICharacterData(
 
         // 武器，アクション
         CharacterData->DefaultEquipment = EquipmentData;
-        CharacterData->InnateActions = ActionCards;
+        CharacterData->InnateActions = ActionDefinitions;
 
         // 性格
         CharacterData->Proactive = Proactive;
@@ -87,13 +87,13 @@ void UCUBETool_CharacterLibrary::CreateAICharacterData(
  * アセット取得処理
  * ---------------------------------------------------------
  */
-TArray<UCUBEActionCard*> UCUBETool_CharacterLibrary::GetAllActionCards()
+TArray<UCUBEActionDefinition*> UCUBETool_CharacterLibrary::GetAllActionDefinitions()
 {
-    TArray<UCUBEActionCard*> Result;
+    TArray<UCUBEActionDefinition*> Result;
     FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
 
     FARFilter Filter;
-    Filter.ClassPaths.Add(UCUBEActionCard::StaticClass()->GetClassPathName());
+    Filter.ClassPaths.Add(UCUBEActionDefinition::StaticClass()->GetClassPathName());
     Filter.bRecursiveClasses = true;
 
     TArray<FAssetData> AssetList;
@@ -105,10 +105,10 @@ TArray<UCUBEActionCard*> UCUBETool_CharacterLibrary::GetAllActionCards()
 
     for (const FAssetData& AssetData : AssetList)
     {
-        // UCUBEActionCard にキャストする
-        if (UCUBEActionCard* Card = Cast<UCUBEActionCard>(AssetData.GetAsset()))
+        // UCUBEActionDefinition にキャストする
+        if (UCUBEActionDefinition* Definition = Cast<UCUBEActionDefinition>(AssetData.GetAsset()))
         {
-            Result.Add(Card);
+            Result.Add(Definition);
         }
     }
 

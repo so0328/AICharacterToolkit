@@ -14,14 +14,14 @@ EBTNodeResult::Type UBTTask_CUBE_ClearActionState::ExecuteTask(UBehaviorTreeComp
     AAIController* AIController = OwnerComp.GetAIOwner();
     if (!AIController) return EBTNodeResult::Failed;
 
-    ACUBECharacter* CUBEChar = Cast<ACUBECharacter>(AIController->GetPawn());
-    if (!CUBEChar) return EBTNodeResult::Failed;
+    ACUBECharacter* OwnerCharacter = Cast<ACUBECharacter>(AIController->GetPawn());
+    if (!OwnerCharacter) return EBTNodeResult::Failed;
 
-    UCUBEActionManagerComponent* ActionManager = CUBEChar->ActionManager;
+    UCUBEActionManagerComponent* ActionManager = OwnerCharacter->ActionManager;
     if (!ActionManager) return EBTNodeResult::Failed;
 
-    // Managerの現在のアクション枠を空（Null）にリセットする
-    ActionManager->CurrentActiveAction = nullptr;
+    // Managerの現在のアクション枠に空の構造体を上書きする
+    ActionManager->CurrentActiveAction = FCUBEActionContext();
 
     // 片付け完了をシステムに報告
     return EBTNodeResult::Succeeded;

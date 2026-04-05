@@ -6,7 +6,7 @@
 
 class UCUBECharacterData;
 class UCUBEEquipmentDataAsset;
-class UCUBEActionCard;
+class UCUBEActionDefinition;
 class UAIBodyTypeDataAsset;
 class UBehaviorTree;
 class USkeletalMesh;
@@ -31,7 +31,7 @@ public:
             FString BodyTypePath,
             FString BTPath,
             UCUBEEquipmentDataAsset* EquipmentData,
-            const TArray<UCUBEActionCard*>& ActionCards,
+            const TArray<UCUBEActionDefinition*>& ActionDefinitions,
             int32 Proactive,
             int32 Conservative,
             int32 Rational,
@@ -43,7 +43,7 @@ public:
      * 登録されているすべてのアクションカード(DataAsset)を取得する
      */
     UFUNCTION(BlueprintCallable, Category = "CUBE|Tool")
-        static TArray<UCUBEActionCard*> GetAllActionCards();
+        static TArray<UCUBEActionDefinition*> GetAllActionDefinitions();
 
     // プロジェクト内のすべての体格データ(DA)を取得する
     UFUNCTION(BlueprintCallable, Category = "CUBE|Data")
