@@ -16,7 +16,8 @@ public class AICharacterToolkit : ModuleRules
             "GameplayTags", 
             "GameplayTasks",
             "Json",
-            "JsonUtilities"
+            "JsonUtilities",
+            "NavigationSystem"
         });
     }
 }
