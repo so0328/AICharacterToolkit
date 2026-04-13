@@ -1,13 +1,13 @@
 #include "BTService/BTService_CUBE_EvaluateActions.h"
 #include "BehaviorTree/BehaviorTreeComponent.h"
 #include "BehaviorTree/BlackboardComponent.h"
-#include "AIController.h"
 #include "CUBECharacter.h"
-#include "CUBECharacterData.h" // デッキの取得に必要
+#include "CUBEAIController.h"
+#include "CUBECharacterData.h"
 #include "CUBEActionDefinition.h"
 #include "CUBEActionManagerComponent.h"
-#include "GameplayTagContainer.h"
 #include "CUBEVirtualEmulatorComponent.h"
+#include "GameplayTagContainer.h"
 
 UBTService_CUBE_EvaluateActions::UBTService_CUBE_EvaluateActions()
 {
@@ -28,7 +28,7 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
     Super::TickNode(OwnerComp, NodeMemory, DeltaSeconds);
 
     UBlackboardComponent* BlackboardComp = OwnerComp.GetBlackboardComponent();
-    AAIController* AIController = OwnerComp.GetAIOwner();
+    ACUBEAIController* AIController = Cast<ACUBEAIController>(OwnerComp.GetAIOwner());
     if (!BlackboardComp || !AIController) return;
 
     ACUBECharacter* OwnerCharacter = Cast<ACUBECharacter>(AIController->GetPawn());
@@ -53,6 +53,7 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
     TArray<FCUBEThoughtLogData> TempLogs;
     UCUBEVirtualEmulatorComponent* Emulator = OwnerCharacter->FindComponentByClass<UCUBEVirtualEmulatorComponent>();
 
+
     for (FCUBEActionContext& Context : ActionManager->ActiveActionDeck)
     {
         if (!Context.Definition) continue;
@@ -63,8 +64,22 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
             Context.TargetActor = BBTarget;
         }
 
-        // スコア計算
+        // 基礎スコア計算（性格補正込み）
         float CurrentScore = Context.Definition->CalculateScore(Context);
+
+        // --- 規範02：単調さ回避（飽き）の適用 ---
+        if (OwnerCharacter->CharacterData->ActiveNorms.Contains(ECUBENormType::Norm02))
+        {
+            float TotalBoredomPenalty = 0.0f;
+            for (const FGameplayTag Tag : Context.Definition->IdentityTags)
+            {
+                if (float* Penalty = AIController->ExpLog.Find(Tag))
+                {
+                        TotalBoredomPenalty += *Penalty;
+                }
+            }
+            CurrentScore -= TotalBoredomPenalty;
+        }
 
         // 幻覚（スコア上書き）の適用
         if (Emulator)

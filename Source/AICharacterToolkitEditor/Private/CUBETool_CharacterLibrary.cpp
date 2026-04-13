@@ -87,6 +87,31 @@ void UCUBETool_CharacterLibrary::CreateAICharacterData(
  * アセット取得処理
  * ---------------------------------------------------------
  */
+TArray<UCUBECharacterData*> UCUBETool_CharacterLibrary::GetAllChracterDataAssets()
+{
+    TArray<UCUBECharacterData*> Result;
+    FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
+
+    FARFilter Filter;
+    Filter.ClassPaths.Add(UCUBECharacterData::StaticClass()->GetClassPathName());
+    Filter.bRecursiveClasses = true;
+
+    TArray<FAssetData> AssetList;
+    AssetList.Sort([](const FAssetData& A, const FAssetData& B) {
+        return A.AssetName.LexicalLess(B.AssetName);
+    });
+
+    for (const FAssetData& AssetData : AssetList)
+    {
+        if (UCUBECharacterData* CharacterData = Cast<UCUBECharacterData>(AssetData.GetAsset()))
+        {
+            Result.Add(CharacterData);
+        }
+    }
+
+    return Result;
+}
+
 TArray<UCUBEActionDefinition*> UCUBETool_CharacterLibrary::GetAllActionDefinitions()
 {
     TArray<UCUBEActionDefinition*> Result;
@@ -101,7 +126,7 @@ TArray<UCUBEActionDefinition*> UCUBETool_CharacterLibrary::GetAllActionDefinitio
 
     AssetList.Sort([](const FAssetData& A, const FAssetData& B) {
         return A.AssetName.LexicalLess(B.AssetName);
-        });
+    });
 
     for (const FAssetData& AssetData : AssetList)
     {
@@ -130,7 +155,7 @@ TArray<UCUBEBodyTypeDataAsset*> UCUBETool_CharacterLibrary::GetAllBodyTypeDataAs
     // アセット名（アルファベット順）でソート
     AssetList.Sort([](const FAssetData& A, const FAssetData& B) {
         return A.AssetName.LexicalLess(B.AssetName);
-        });
+    });
 
     for (const FAssetData& AssetData : AssetList)
     {

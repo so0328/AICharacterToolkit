@@ -1,10 +1,12 @@
 ﻿#include "CUBEActionDefinition.h"
+#include "CUBECharacter.h"
+#include "CUBECharacterData.h"
 #include "Interface/CombatInterface.h"
 #include "GameFramework/Actor.h"
 
 UCUBEActionDefinition::UCUBEActionDefinition()
 {
-    BaseScorePercent = 50.0f;
+    BaseScore = 50.0f;
     MaxRange = 300.0f;
     CooldownTime = 5.0f;
     MovementPolicy = ECUBEMovementPolicy::None;
@@ -14,17 +16,25 @@ UCUBEActionDefinition::UCUBEActionDefinition()
  * 思考 (Brain)
  * ---------------------------------------------------------
  */
-float UCUBEActionDefinition::GetNormalizedBaseScore() const
-{
-    // 設定値を0.0〜1.0の範囲に安全に変換して返す
-    return FMath::Clamp(BaseScorePercent / 100.0f, 0.0f, 1.0f);
-}
-
 float UCUBEActionDefinition::CalculateScore(const FCUBEActionContext& Context) const
 {
-    // TODO: 今後、性格による個体差や距離減衰を加味する場合は、
-    // ここで GetNormalizedBaseScore() に対して補正計算を行う
-    return GetNormalizedBaseScore();
+    float FinalScore = BaseScore;
+
+    if (Context.OwnerActor)
+    {
+        if (ACUBECharacter* OwnerCharacter = Cast<ACUBECharacter>(Context.OwnerActor))
+        {
+            if (UCUBECharacterData* CharData = OwnerCharacter->CharacterData)
+            {
+                FinalScore += (CharData->Proactive * ProactiveWeight);
+                FinalScore += (CharData->Conservative * ConservativeWeight);
+                FinalScore += (CharData->Rational * RationalWeight);
+                FinalScore += (CharData->Coorperative * CoorperativeWeight);
+            }
+        }
+    }
+
+    return FinalScore;
 }
 
 /* * ---------------------------------------------------------

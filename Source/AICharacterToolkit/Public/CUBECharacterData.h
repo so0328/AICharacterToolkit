@@ -16,7 +16,7 @@ UENUM(BlueprintType)
 enum class ECUBENormType : uint8
 {
     Norm01 UMETA(DisplayName = "規範01（ここに意味を書く）"),
-    Norm02 UMETA(DisplayName = "規範02（ここに意味を書く）"),
+    Norm02 UMETA(DisplayName = "規範02：単調さの回避（Avoid Monotony）"),
     Norm03 UMETA(DisplayName = "規範03（ここに意味を書く）"),
     Norm04 UMETA(DisplayName = "規範04（ここに意味を書く）"),
     Norm05 UMETA(DisplayName = "規範05（ここに意味を書く）")
@@ -69,7 +69,19 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Personality")
         int32 Coorperative;
 
-    // --- 規範（仮実装） ---
+    // --- 規範 ---
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Norms")
         TSet<ECUBENormType> ActiveNorms;
+
+    // --- 規範用パラメータ ---
+
+    // -- 記憶・学習 --
+    
+    // 1回実行するごとにスコアから減算される飽きによる補正
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Norms|AvoidMonotony")
+        float BoredomPenaltyValue = 20.0f;
+
+    // 他の行動をとった際に回復する量
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Norms|AvoidMonotony")
+        float BoredomRecoveryValue = 10.0f;
 };

@@ -78,25 +78,6 @@ struct FCUBEActionContext
 };
 
 /*
- * 汎用ビヘイビアツリーがスコア（優先度）を計算するための状況コンテキスト
- 
-USTRUCT(BlueprintType)
-struct FCUBEScoreContext
-{
-    GENERATED_BODY()
-
-    UPROPERTY(BlueprintReadWrite, Category = "CUBE|Context")
-        float DistanceToTarget = 0.0f;
-
-    UPROPERTY(BlueprintReadWrite, Category = "CUBE|Context")
-        TObjectPtr<AActor> OwnerActor = nullptr;
-
-    UPROPERTY(BlueprintReadWrite, Category = "CUBE|Context")
-        TObjectPtr<AActor> TargetActor = nullptr;
-};
-*/
-
-/*
  * アクション定義の最小単位 (Data Asset)
  */
 UCLASS(Blueprintable, BlueprintType)
@@ -122,7 +103,7 @@ public:
 
     // 基礎優先度 (0.0 - 100.0)
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring", meta = (ClampMin = "0.0", ClampMax = "100.0", UIMin = "0.0", UIMax = "100.0"))
-        float BaseScorePercent;
+        float BaseScore;
 
     // 有効射程 (cm)
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring")
@@ -131,6 +112,19 @@ public:
     // 再使用待機時間 (秒)
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring")
         float CooldownTime;
+
+    // 各性格によるスコア補正の影響度
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring|Personality")
+        float ProactiveWeight = 0.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring|Personality")
+        float ConservativeWeight = 0.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring|Personality")
+        float RationalWeight = 0.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring|Personality")
+        float CoorperativeWeight = 0.0f;
 
     // --- Execution（実行時データ） ---
 
@@ -155,8 +149,4 @@ public:
     virtual void OnActivate(const FCUBEActionContext& Context) const;
     virtual void OnTick(const FCUBEActionContext& Context, float DeltaTime) const;
     virtual void OnDeactivate(const FCUBEActionContext& Context) const;
-
-protected:
-    // 内部計算用に0.0〜1.0に正規化された基礎スコアを返す
-    virtual float GetNormalizedBaseScore() const;
 };

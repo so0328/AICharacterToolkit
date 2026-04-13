@@ -71,7 +71,7 @@ void FAICharacterToolkitEditorModule::RegisterMenus()
                     FExecuteAction::CreateRaw(this, &FAICharacterToolkitEditorModule::PluginButtonClicked),
                     NAME_None,
                     LOCTEXT("AICharacterTool_Label", "C.U.B.E."),
-                    LOCTEXT("AICharacterTool_ToolTip", "Character Utility-Based Engine"),
+                    LOCTEXT("AICharacterTool_ToolTip", "Contextual Utility-Based Engine"),
                     FSlateIcon(FName("AICharacterToolkitStyle"), "AICharacterToolkit.Icon")
                 );
             })
@@ -86,7 +86,7 @@ void FAICharacterToolkitEditorModule::RegisterMenus()
  */
 void FAICharacterToolkitEditorModule::PluginButtonClicked()
 {
-    const FString WidgetPath = TEXT("/Game/EditorUI/EUW_CUBE_AICharacterCreator.EUW_CUBE_AICharacterCreator");
+    const FString WidgetPath = TEXT("/Game/EditorUI/EUW_CUBE_Portal.EUW_CUBE_Portal");
 
     if (UObject* LoadedAsset = LoadObject<UObject>(nullptr, *WidgetPath))
     {
@@ -101,7 +101,7 @@ void FAICharacterToolkitEditorModule::PluginButtonClicked()
     }
 
     UE_LOG(LogTemp, Error, TEXT("Failed to load Editor Utility Widget at %s"), *WidgetPath);
-    FMessageDialog::Open(EAppMsgType::Ok, FText::FromString(TEXT("Error: Could not find EUW asset for C.U.B.E.!")));
+    FMessageDialog::Open(EAppMsgType::Ok, FText::FromString(TEXT("Error: Could not find EUW asset for C.U.B.E.")));
 }
 
 #undef LOCTEXT_NAMESPACE

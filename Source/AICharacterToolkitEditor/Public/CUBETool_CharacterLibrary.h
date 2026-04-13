@@ -39,10 +39,12 @@ public:
             TSet<ECUBENormType> ActiveNorms
         );
 
-    /*
-     * 登録されているすべてのアクションカード(DataAsset)を取得する
-     */
-    UFUNCTION(BlueprintCallable, Category = "CUBE|Tool")
+    // プロジェクト内のすべてのキャラクターデータを取得する
+    UFUNCTION(BlueprintCallable, Category = "CUBE|Data")
+        static TArray<UCUBECharacterData*> GetAllChracterDataAssets();
+
+    // プロジェクト内のすべてのアクションデータを取得する
+    UFUNCTION(BlueprintCallable, Category = "CUBE|Data")
         static TArray<UCUBEActionDefinition*> GetAllActionDefinitions();
 
     // プロジェクト内のすべての体格データ(DA)を取得する
