@@ -17,6 +17,7 @@ UBTService_CUBE_EvaluateActions::UBTService_CUBE_EvaluateActions()
     // BBキーの型フィルタリング
     BestActionCardKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTService_CUBE_EvaluateActions, BestActionCardKey), UCUBEActionDefinition::StaticClass());
     TargetActorKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTService_CUBE_EvaluateActions, TargetActorKey), AActor::StaticClass());
+    TargetLocationKey.AddVectorFilter(this, GET_MEMBER_NAME_CHECKED(UBTService_CUBE_EvaluateActions, TargetLocationKey));
 }
 
 /* * ---------------------------------------------------------
@@ -123,6 +124,28 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
             FGameplayTag SlotTag = FGameplayTag::RequestGameplayTag(TEXT("CUBE.ActionSlot"));
             OwnerComp.SetDynamicSubtree(SlotTag, BestContext.Definition->ActionBehavior);
         }
+    }
+
+    // --- TargetActorの処理 ---
+    // 最終的に選ばれたカードの「宛先」をBlackboardのTargetActorキーに同期させる
+    if (BestContext.TargetActor)
+    {
+        BlackboardComp->SetValueAsObject(TargetActorKey.SelectedKeyName, BestContext.TargetActor);
+    }
+    else
+    {
+        // ターゲットを持たないアクションが選ばれた場合は、過去のターゲットを引き継がないように空にする
+        BlackboardComp->ClearValue(TargetActorKey.SelectedKeyName);
+    }
+
+    // --- TargetLocationの処理 ---
+    if (BestContext.HasValidLocation()) 
+    {
+        BlackboardComp->SetValueAsVector(TargetLocationKey.SelectedKeyName, BestContext.TargetLocation);
+    }
+    else
+    {
+        BlackboardComp->ClearValue(TargetLocationKey.SelectedKeyName);
     }
 
     // アクションの決定を通知する

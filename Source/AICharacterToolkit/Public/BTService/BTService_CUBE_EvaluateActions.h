@@ -29,4 +29,8 @@ protected:
     // 距離計算の対象となるターゲットアクター
     UPROPERTY(EditAnywhere, Category = "CUBE|Blackboard")
         FBlackboardKeySelector TargetActorKey;
+
+    // 座標移動の対象となるターゲットロケーション
+    UPROPERTY(EditAnywhere, Category = "CUBE|Blackboard")
+        FBlackboardKeySelector TargetLocationKey;
 };

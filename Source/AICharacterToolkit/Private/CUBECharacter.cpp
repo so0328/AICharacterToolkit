@@ -1,7 +1,7 @@
 #include "CUBECharacter.h"
 #include "CUBEAIController.h"
 #include "CUBEActionManagerComponent.h"
-#include "CUBECharacterData.h" // 共通DAのヘッダ
+#include "CUBECharacterData.h"
 #include "CUBEBodyTypeDataAsset.h"
 #include "CUBEEquipmentDataAsset.h"
 #include "CUBEThoughtLoggerSubsystem.h"
@@ -107,41 +107,48 @@ void ACUBECharacter::ApplyCharacterData()
     if (CharacterData->DefaultEquipment && CharacterData->BodyType)
     {
         // ゲームプレイ中（BeginPlay以降）はプレビュー武器をスポーンしない
-        if (HasActorBegunPlay()) return;
-
-        if (CharacterData->DefaultEquipment->EquipmentActorClass && GetWorld())
+        if (!HasActorBegunPlay())
         {
-            FActorSpawnParameters SpawnParams;
-            SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-
-            AActor* SpawnedWeapon = GetWorld()->SpawnActor<AActor>(
-                CharacterData->DefaultEquipment->EquipmentActorClass,
-                FVector::ZeroVector,
-                FRotator::ZeroRotator,
-                SpawnParams
-                );
-
-            if (SpawnedWeapon)
+            if (CharacterData->DefaultEquipment->EquipmentActorClass && GetWorld())
             {
-                // プレビュー用であることを示すタグを付ける
-                SpawnedWeapon->Tags.Add(FName("PreviewWeapon"));
+                FActorSpawnParameters SpawnParams;
+                SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-                FString AttachKey = CharacterData->DefaultEquipment->AttachPointName.ToString();
-                FName* TargetSocketName = CharacterData->BodyType->AttachmentMap.Find(AttachKey);
+                AActor* SpawnedWeapon = GetWorld()->SpawnActor<AActor>(
+                    CharacterData->DefaultEquipment->EquipmentActorClass,
+                    FVector::ZeroVector,
+                    FRotator::ZeroRotator,
+                    SpawnParams
+                    );
 
-                if (TargetSocketName)
+                if (SpawnedWeapon)
                 {
-                    FAttachmentTransformRules AttachRules(EAttachmentRule::SnapToTarget, true);
-                    SpawnedWeapon->AttachToComponent(GetMesh(), AttachRules, *TargetSocketName);
-                    SpawnedWeapon->SetActorRelativeTransform(CharacterData->DefaultEquipment->RelativeTransform);
-                }
-                else
-                {
-                    FAttachmentTransformRules AttachRules(EAttachmentRule::KeepRelative, false);
-                    SpawnedWeapon->AttachToComponent(GetMesh(), AttachRules);
+                    // プレビュー用であることを示すタグを付ける
+                    SpawnedWeapon->Tags.Add(FName("PreviewWeapon"));
+
+                    FString AttachKey = CharacterData->DefaultEquipment->AttachPointName.ToString();
+                    FName* TargetSocketName = CharacterData->BodyType->AttachmentMap.Find(AttachKey);
+
+                    if (TargetSocketName)
+                    {
+                        FAttachmentTransformRules AttachRules(EAttachmentRule::SnapToTarget, true);
+                        SpawnedWeapon->AttachToComponent(GetMesh(), AttachRules, *TargetSocketName);
+                        SpawnedWeapon->SetActorRelativeTransform(CharacterData->DefaultEquipment->RelativeTransform);
+                    }
+                    else
+                    {
+                        FAttachmentTransformRules AttachRules(EAttachmentRule::KeepRelative, false);
+                        SpawnedWeapon->AttachToComponent(GetMesh(), AttachRules);
+                    }
                 }
             }
         }
+    }
+
+    // BasicTags をActionManagerに登録
+    if (ActionManager && CharacterData)
+    {
+        ActionManager->ActiveTags.AppendTags(CharacterData->BasicTags);
     }
 }
 
@@ -157,6 +164,8 @@ void ACUBECharacter::PossessedBy(AController* NewController)
 void ACUBECharacter::BeginPlay()
 {
     Super::BeginPlay();
+
+    ApplyCharacterData();
 
     // ゲーム開始時に、エディタ用の「プレビュー武器（ダミー）」を破棄する
     TArray<AActor*> AttachedActors;

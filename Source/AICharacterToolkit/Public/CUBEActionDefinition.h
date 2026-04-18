@@ -55,7 +55,13 @@ struct FCUBEActionContext
 
     // 目的地
     UPROPERTY(BlueprintReadWrite, Category = "CUBE|ActionContext")
-        FVector TargetLocation = FVector::ZeroVector;
+        FVector TargetLocation = FVector(MAX_flt, MAX_flt, MAX_flt);
+
+    bool HasValidLocation() const
+    {
+        // X座標がMAX_fltでなければ、何かしらの有効な座標がセットされたと判断する
+        return TargetLocation.X != MAX_flt;
+    }
 
     // アクションの出所
     UPROPERTY(BlueprintReadWrite, Category = "CUBE|ActionContext")

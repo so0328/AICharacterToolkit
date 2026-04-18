@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "CUBEActionManagerComponent.h"
 #include "CUBEVirtualEmulatorComponent.generated.h"
 
 /*
@@ -43,4 +44,8 @@ public:
     // UIからの入力を受け取り、特定アクションのスコア上書き状態を更新する
     UFUNCTION(BlueprintCallable, Category = "CUBE|Emulator")
         void SetScoreOverride(FName ActionName, bool bInIsActive, float InScore);
+
+    // 現在ActionManagerが保持している，有効な手札をすべて取得する
+    UFUNCTION(BlueprintCallable, BlueprintPure, Category = "CUBE|Emulator")
+        TArray<UCUBEActionDefinition*> GetCurrentAvailableActions() const;
 };

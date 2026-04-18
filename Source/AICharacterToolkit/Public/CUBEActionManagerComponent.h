@@ -12,6 +12,8 @@ class UCUBEEquipmentDataAsset;
  * キャラクターのアクション・装備状態を管理するコンポーネント
  * 装備品のスポーン・アタッチ、タグ（AI認識用）の付与・解除を担う
  */
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnActionDeckUpdated);
+
 UCLASS(ClassGroup = (CUBE), meta = (BlueprintSpawnableComponent))
 class AICHARACTERTOOLKIT_API UCUBEActionManagerComponent : public UActorComponent
 {
@@ -19,6 +21,9 @@ class AICHARACTERTOOLKIT_API UCUBEActionManagerComponent : public UActorComponen
 
 public:
     UCUBEActionManagerComponent();
+
+    UPROPERTY(BlueprintAssignable, Category = "CUBE|Events")
+        FOnActionDeckUpdated OnActionDeckUpdated;
 
     // --- Equipment Management ---
 
@@ -62,6 +67,6 @@ public:
         TObjectPtr<const UCUBEEquipmentDataAsset> CurrentEquipmentData;
 
     // 現在AIが認識している自身の状態・特性タグ（武器由来のタグ等を含む）
-    UPROPERTY(BlueprintReadOnly, Category = "CUBE|State|Tags")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|State|Tags")
         FGameplayTagContainer ActiveTags;
 };

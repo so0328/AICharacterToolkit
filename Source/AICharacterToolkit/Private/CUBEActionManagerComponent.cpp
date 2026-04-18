@@ -32,6 +32,12 @@ void UCUBEActionManagerComponent::EquipWeapon(const UCUBEEquipmentDataAsset* New
         CurrentEquipmentActor = nullptr;
     }
     ActiveTags.Reset();
+
+    if (OwnerCharacter->CharacterData)
+    {
+        ActiveTags.AppendTags(OwnerCharacter->CharacterData->BasicTags);
+    }
+
     CurrentEquipmentData = nullptr;
 
     // データがなければ「素手」扱いとし，手札だけ更新して終了
@@ -134,6 +140,8 @@ void UCUBEActionManagerComponent::UpdateActiveDeck()
                 NewContext.OwnerActor = OwnerCharacter;
                 NewContext.SourceType = ECUBEActionSource::Equipment;
                 ActiveActionDeck.Add(NewContext);
+
+                OnActionDeckUpdated.Broadcast();
             }
         }
     }
@@ -179,4 +187,6 @@ void UCUBEActionManagerComponent::AddOrUpdateAction(const UCUBEActionDefinition*
     NewContext.ExpirationTime = NewExpiration;
 
     ActiveActionDeck.Add(NewContext);
+
+    OnActionDeckUpdated.Broadcast();
 }

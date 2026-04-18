@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
-#include "CUBETool_CharacterLibrary.generated.h"
+#include "CUBETool_CharacterGenerator.generated.h"
 
 class UCUBECharacterData;
 class UCUBEEquipmentDataAsset;
@@ -16,7 +16,7 @@ class USkeletalMesh;
  * UIからの入力を受け取り、データ駆動用の DataAsset を生成・保存する
  */
 UCLASS()
-class AICHARACTERTOOLKITEDITOR_API UCUBETool_CharacterLibrary : public UBlueprintFunctionLibrary
+class AICHARACTERTOOLKITEDITOR_API UCUBETool_CharacterGenerator : public UBlueprintFunctionLibrary
 {
     GENERATED_BODY()
 
@@ -38,20 +38,4 @@ public:
             int32 Coorperative,
             TSet<ECUBENormType> ActiveNorms
         );
-
-    // プロジェクト内のすべてのキャラクターデータを取得する
-    UFUNCTION(BlueprintCallable, Category = "CUBE|Data")
-        static TArray<UCUBECharacterData*> GetAllChracterDataAssets();
-
-    // プロジェクト内のすべてのアクションデータを取得する
-    UFUNCTION(BlueprintCallable, Category = "CUBE|Data")
-        static TArray<UCUBEActionDefinition*> GetAllActionDefinitions();
-
-    // プロジェクト内のすべての体格データ(DA)を取得する
-    UFUNCTION(BlueprintCallable, Category = "CUBE|Data")
-        static TArray<UCUBEBodyTypeDataAsset*> GetAllBodyTypeDataAssets();
-
-    // プロジェクト内のすべての武器データ(DA)を取得する
-    UFUNCTION(BlueprintCallable, Category = "CUBE|Data")
-        static TArray<UCUBEEquipmentDataAsset*> GetAllEquipmentDataAssets();
 };
