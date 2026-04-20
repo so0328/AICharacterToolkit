@@ -1,4 +1,4 @@
-#include "BTService/BTService_CUBE_EvaluateActions.h"
+ï»¿#include "BTService/BTService_CUBE_EvaluateActions.h"
 #include "BehaviorTree/BehaviorTreeComponent.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "CUBECharacter.h"
@@ -14,14 +14,14 @@ UBTService_CUBE_EvaluateActions::UBTService_CUBE_EvaluateActions()
     NodeName = "CUBE: Evaluate Action Cards";
     bNotifyTick = true;
 
-    // BBƒL[‚ÌŒ^ƒtƒBƒ‹ƒ^ƒŠƒ“ƒO
+    // BBã‚­ãƒ¼ã®å‹ãƒ•ã‚£ãƒ«ã‚¿ãƒªãƒ³ã‚°
     BestActionCardKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTService_CUBE_EvaluateActions, BestActionCardKey), UCUBEActionDefinition::StaticClass());
     TargetActorKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTService_CUBE_EvaluateActions, TargetActorKey), AActor::StaticClass());
     TargetLocationKey.AddVectorFilter(this, GET_MEMBER_NAME_CHECKED(UBTService_CUBE_EvaluateActions, TargetLocationKey));
 }
 
 /* * ---------------------------------------------------------
- * vl•]‰¿ˆ— (Tick)
+ * æ€è€ƒè©•ä¾¡å‡¦ç† (Tick)
  * ---------------------------------------------------------
  */
 void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds)
@@ -34,20 +34,20 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
 
     ACUBECharacter* OwnerCharacter = Cast<ACUBECharacter>(AIController->GetPawn());
 
-    // ƒLƒƒƒ‰ƒNƒ^[DA‚ªƒZƒbƒg‚³‚ê‚Ä‚¢‚È‚¢ê‡‚Í•]‰¿•s‰Â
+    // ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼DAãŒã‚»ãƒƒãƒˆã•ã‚Œã¦ã„ãªã„å ´åˆã¯è©•ä¾¡ä¸å¯
     if (!OwnerCharacter || !OwnerCharacter->CharacterData) return;
 
-    // ActionManager‚Ìæ“¾
+    // ActionManagerã®å–å¾—
     UCUBEActionManagerComponent* ActionManager = OwnerCharacter->ActionManager;
     if (!ActionManager) return;
 
-    // vl‘O‚ÌƒNƒŠ[ƒ“ƒAƒbƒvF—LŒøŠúŒÀ‚ÌØ‚ê‚½FEƒAƒNƒVƒ‡ƒ“‚ğ”jŠü‚·‚é
+    // æ€è€ƒå‰ã®ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—ï¼šæœ‰åŠ¹æœŸé™ã®åˆ‡ã‚ŒãŸFEã‚¢ã‚¯ã‚·ãƒ§ãƒ³ã‚’ç ´æ£„ã™ã‚‹
     ActionManager->CleanUpExpiredActions();
 
-    // ƒuƒ‰ƒbƒNƒ{[ƒh‚©‚çƒ^[ƒQƒbƒg‚ğæ“¾‚·‚é
+    // ãƒ–ãƒ©ãƒƒã‚¯ãƒœãƒ¼ãƒ‰ã‹ã‚‰ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã‚’å–å¾—ã™ã‚‹
     AActor* BBTarget = Cast<AActor>(BlackboardComp->GetValueAsObject(TargetActorKey.SelectedKeyName));
 
-    // Å“K‚ÈContext‚ğ•Û‚·‚é•Ï”
+    // æœ€é©ãªContextã‚’ä¿æŒã™ã‚‹å¤‰æ•°
     FCUBEActionContext BestContext;
     float HighestScore = -1.0f;
 
@@ -59,16 +59,58 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
     {
         if (!Context.Definition) continue;
 
-        // FE‚È‚Ç‚Åƒ^[ƒQƒbƒg‚ªw’è‚³‚ê‚Ä‚¢‚È‚¢ê‡‚ÍCBB‚Ìƒ^[ƒQƒbƒg‚ğ‰¼ƒZƒbƒg‚·‚é
+        // FEãªã©ã§ã‚¿ãƒ¼ã‚²ãƒƒãƒˆãŒæŒ‡å®šã•ã‚Œã¦ã„ãªã„å ´åˆã¯ï¼ŒBBã®ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã‚’ä»®ã‚»ãƒƒãƒˆã™ã‚‹
         if (!Context.TargetActor)
         {
             Context.TargetActor = BBTarget;
         }
 
-        // Šî‘bƒXƒRƒAŒvZi«Ši•â³‚İj
+        // åŸºç¤ã‚¹ã‚³ã‚¢è¨ˆç®—ï¼ˆæ€§æ ¼è£œæ­£è¾¼ã¿ï¼‰
         float CurrentScore = Context.Definition->CalculateScore(Context);
 
-        // --- ‹K”Í02F’P’²‚³‰ñ”ği–O‚«j‚Ì“K—p ---
+        // --- è¦ç¯„07ï¼šå¤–éƒ¨åˆºæ¿€ã¸ã®åå¿œ ã®é©ç”¨ ---
+        if (OwnerCharacter->CharacterData->ActiveNorms.Contains(ECUBENormType::Norm07))
+        {
+            // è¨˜æ†¶ï¼ˆåˆºæ¿€ï¼‰ã«ã‚ˆã‚‹ã‚¹ã‚³ã‚¢ãƒ–ãƒ¼ã‚¹ãƒˆã¨ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã®è‡ªå‹•è¨­å®š
+            float HighestBonusApplied = 0.0f;
+            AActor* MotivatingTarget = nullptr;
+            FVector MotivatingLocation = FVector(MAX_flt, MAX_flt, MAX_flt);
+
+            // ã‚¢ã‚¯ã‚·ãƒ§ãƒ³ãŒåå¿œã™ã‚‹è¨­å®šã«ãªã£ã¦ã„ã‚‹åˆºæ¿€ã‚¿ã‚°ã‚’ã™ã¹ã¦ãƒã‚§ãƒƒã‚¯
+            for (const auto& Pair : Context.Definition->StimulusScoreBonuses)
+            {
+                const FGameplayTag& StimulusTag = Pair.Key;
+                const float BonusScore = Pair.Value;
+
+                // è¨˜æ†¶ã®ä¸­ã«ãã®åˆºæ¿€ãŒå­˜åœ¨ã™ã‚‹ã‹ã©ã†ã‹
+                if (FCUBEMemoryRecordContainer* MemoryContainer = AIController->ActiveMemories.Find(StimulusTag))
+                {
+                    if (MemoryContainer->Records.Num() > 0)
+                    {
+                        CurrentScore += BonusScore;
+
+                        // è¤‡æ•°åå¿œã—ãŸå ´åˆã¯ï¼Œæœ€ã‚‚å¼·ã„åˆºæ¿€ã‚’ä¸ãˆãŸå¯¾è±¡ã‚’ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã¨ã—ã¦å„ªå…ˆã™ã‚‹
+                        if (BonusScore > HighestBonusApplied)
+                        {
+                            MotivatingTarget = MemoryContainer->Records[0].TargetActor;
+                            MotivatingLocation = MemoryContainer->Records[0].LastKnownLocation;
+                        }
+                    }
+                }
+            }
+
+            // è¨˜æ†¶ã‹ã‚‰ã®ãƒ–ãƒ¼ã‚¹ãƒˆã«ã‚ˆã£ã¦ã‚¿ãƒ¼ã‚²ãƒƒãƒˆãŒè¦‹ã¤ã‹ã£ãŸå ´åˆï¼ŒContextã®å®›å…ˆã‚’ä¸Šæ›¸ãã™ã‚‹
+            if (MotivatingTarget)
+            {
+                Context.TargetActor = MotivatingTarget;
+            }
+            if (MotivatingLocation.X != MAX_flt)
+            {
+                Context.TargetLocation = MotivatingLocation;
+            }
+        }
+
+        // --- è¦ç¯„02ï¼šå˜ä¸€å‹•ä½œç¶™ç¶šã®å›é¿ï¼ˆé£½ãï¼‰ã®é©ç”¨ ---
         if (OwnerCharacter->CharacterData->ActiveNorms.Contains(ECUBENormType::Norm02))
         {
             float TotalBoredomPenalty = 0.0f;
@@ -82,7 +124,7 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
             CurrentScore -= TotalBoredomPenalty;
         }
 
-        // Œ¶ŠoiƒXƒRƒAã‘‚«j‚Ì“K—p
+        // å¹»è¦šï¼ˆã‚¹ã‚³ã‚¢ä¸Šæ›¸ãï¼‰ã®é©ç”¨
         if (Emulator)
         {
             if (FCUBEScoreOverrideData* OverrideData = Emulator->ScoreOverrides.Find(Context.Definition->ActionName))
@@ -96,7 +138,7 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
 
         TempLogs.Add(FCUBEThoughtLogData(Context.Definition->ActionName, CurrentScore));
 
-        // Å‚ƒXƒRƒA‚ÌXV
+        // æœ€é«˜ã‚¹ã‚³ã‚¢ã®æ›´æ–°
         if (CurrentScore > HighestScore)
         {
             HighestScore = CurrentScore;
@@ -104,14 +146,14 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
         }
     }
 
-    // ƒXƒRƒA~‡‚Åƒ\[ƒg‚µ‚Ä’ño
+    // ã‚¹ã‚³ã‚¢é™é †ã§ã‚½ãƒ¼ãƒˆã—ã¦æå‡º
     TempLogs.Sort([](const FCUBEThoughtLogData& A, const FCUBEThoughtLogData& B) {
         return A.Score > B.Score;
         });
 
     OwnerCharacter->UpdateThoughtLogs(TempLogs);
 
-    // Blackboard‚ÌXV‚ÆƒTƒuƒcƒŠ[‚ÌØ‚è‘Ö‚¦
+    // Blackboardã®æ›´æ–°ã¨ã‚µãƒ–ãƒ„ãƒªãƒ¼ã®åˆ‡ã‚Šæ›¿ãˆ
     UCUBEActionDefinition* CurrentBestDef = Cast<UCUBEActionDefinition>(BlackboardComp->GetValueAsObject(BestActionCardKey.SelectedKeyName));
 
     if (BestContext.Definition != CurrentBestDef)
@@ -120,25 +162,25 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
 
         if (BestContext.Definition && BestContext.Definition->ActionBehavior)
         {
-            // “®“IƒTƒuƒcƒŠ[‚Ö‚Ì’“ü
+            // å‹•çš„ã‚µãƒ–ãƒ„ãƒªãƒ¼ã¸ã®æ³¨å…¥
             FGameplayTag SlotTag = FGameplayTag::RequestGameplayTag(TEXT("CUBE.ActionSlot"));
             OwnerComp.SetDynamicSubtree(SlotTag, BestContext.Definition->ActionBehavior);
         }
     }
 
-    // --- TargetActor‚Ìˆ— ---
-    // ÅI“I‚É‘I‚Î‚ê‚½ƒJ[ƒh‚Ìuˆ¶æv‚ğBlackboard‚ÌTargetActorƒL[‚É“¯Šú‚³‚¹‚é
+    // --- TargetActorã®å‡¦ç† ---
+    // æœ€çµ‚çš„ã«é¸ã°ã‚ŒãŸã‚«ãƒ¼ãƒ‰ã®ã€Œå®›å…ˆã€ã‚’Blackboardã®TargetActorã‚­ãƒ¼ã«åŒæœŸã•ã›ã‚‹
     if (BestContext.TargetActor)
     {
         BlackboardComp->SetValueAsObject(TargetActorKey.SelectedKeyName, BestContext.TargetActor);
     }
     else
     {
-        // ƒ^[ƒQƒbƒg‚ğ‚½‚È‚¢ƒAƒNƒVƒ‡ƒ“‚ª‘I‚Î‚ê‚½ê‡‚ÍA‰ß‹‚Ìƒ^[ƒQƒbƒg‚ğˆø‚«Œp‚ª‚È‚¢‚æ‚¤‚É‹ó‚É‚·‚é
+        // ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã‚’æŒãŸãªã„ã‚¢ã‚¯ã‚·ãƒ§ãƒ³ãŒé¸ã°ã‚ŒãŸå ´åˆã¯ã€éå»ã®ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã‚’å¼•ãç¶™ãŒãªã„ã‚ˆã†ã«ç©ºã«ã™ã‚‹
         BlackboardComp->ClearValue(TargetActorKey.SelectedKeyName);
     }
 
-    // --- TargetLocation‚Ìˆ— ---
+    // --- TargetLocationã®å‡¦ç† ---
     if (BestContext.HasValidLocation()) 
     {
         BlackboardComp->SetValueAsVector(TargetLocationKey.SelectedKeyName, BestContext.TargetLocation);
@@ -148,6 +190,6 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
         BlackboardComp->ClearValue(TargetLocationKey.SelectedKeyName);
     }
 
-    // ƒAƒNƒVƒ‡ƒ“‚ÌŒˆ’è‚ğ’Ê’m‚·‚é
+    // ã‚¢ã‚¯ã‚·ãƒ§ãƒ³ã®æ±ºå®šã‚’é€šçŸ¥ã™ã‚‹
     ActionManager->CurrentActiveAction = BestContext;
 }

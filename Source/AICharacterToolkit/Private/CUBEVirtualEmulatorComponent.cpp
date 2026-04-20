@@ -15,7 +15,7 @@ void UCUBEVirtualEmulatorComponent::SetScoreOverride(FName ActionName, bool bInI
     FCUBEScoreOverrideData& Data = ScoreOverrides.FindOrAdd(ActionName);
 
     Data.bIsActive = bInIsActive;
-    Data.OverrideScore = InScore; // UI側で0.0〜1.0に正規化された値が渡される想定
+    Data.OverrideScore = InScore;
 }
 
 /* * ---------------------------------------------------------

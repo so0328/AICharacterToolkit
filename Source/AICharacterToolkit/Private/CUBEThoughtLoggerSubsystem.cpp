@@ -1,4 +1,4 @@
-#include "CUBEThoughtLoggerSubsystem.h"
+ï»¿#include "CUBEThoughtLoggerSubsystem.h"
 #include "Dom/JsonObject.h"
 #include "Serialization/JsonSerializer.h"
 #include "Policies/CondensedJsonPrintPolicy.h"
@@ -16,13 +16,13 @@ void UCUBEThoughtLoggerSubsystem::Deinitialize()
 {
     if (LogLines.Num() > 0)
     {
-        // ƒƒO‚Ì•Û‘¶æƒpƒX‚ğ\’z (Saved/Logs/YYYYMMDD/)
+        // ãƒ­ã‚°ã®ä¿å­˜å…ˆãƒ‘ã‚¹ã‚’æ§‹ç¯‰ (Saved/Logs/YYYYMMDD/)
         const FString DateStr = FDateTime::Now().ToString(TEXT("%Y%m%d"));
         const FString Directory = FPaths::ProjectSavedDir() / TEXT("Logs") / DateStr;
 
         IFileManager::Get().MakeDirectory(*Directory, true);
 
-        // Šù‘¶ƒtƒ@ƒCƒ‹‚ğŒŸõ‚µ‚Ä˜A”Ô‚ğ•t—^ (ThoughtHistory_YYYYMMDD_XXX.log)
+        // æ—¢å­˜ãƒ•ã‚¡ã‚¤ãƒ«ã‚’æ¤œç´¢ã—ã¦é€£ç•ªã‚’ä»˜ä¸ (ThoughtHistory_YYYYMMDD_XXX.log)
         TArray<FString> ExistingFiles;
         IFileManager::Get().FindFiles(ExistingFiles, *(Directory / TEXT("ThoughtHistory_*.log")), true, false);
         const int32 SequenceNum = ExistingFiles.Num() + 1;
@@ -30,7 +30,7 @@ void UCUBEThoughtLoggerSubsystem::Deinitialize()
         const FString FileName = FString::Printf(TEXT("ThoughtHistory_%s_%03d.log"), *DateStr, SequenceNum);
         const FString FilePath = Directory / FileName;
 
-        // JSON LinesŒ`®i1s1JSONj‚Æ‚µ‚Äo—Í‚·‚é‚½‚ß‰üs‚ÅŒ‹‡
+        // JSON Lineså½¢å¼ï¼ˆ1è¡Œ1JSONï¼‰ã¨ã—ã¦å‡ºåŠ›ã™ã‚‹ãŸã‚æ”¹è¡Œã§çµåˆ
         const FString FinalOutput = FString::Join(LogLines, TEXT("\n"));
 
         FFileHelper::SaveStringToFile(FinalOutput, *FilePath, FFileHelper::EEncodingOptions::ForceUTF8);
@@ -61,7 +61,7 @@ void UCUBEThoughtLoggerSubsystem::RecordThoughtLog(const FString& CharacterID, c
 
     LogEntry->SetArrayField(TEXT("Thoughts"), ThoughtArray);
 
-    // Condensedi‰üsEƒCƒ“ƒfƒ“ƒg–³‚µj‚Å•¶š—ñ‰»‚µ‚ÄƒIƒ“ƒƒ‚ƒŠ‚É’~Ï
+    // Condensedï¼ˆæ”¹è¡Œãƒ»ã‚¤ãƒ³ãƒ‡ãƒ³ãƒˆç„¡ã—ï¼‰ã§æ–‡å­—åˆ—åŒ–ã—ã¦ã‚ªãƒ³ãƒ¡ãƒ¢ãƒªã«è“„ç©
     FString OutputString;
     TSharedRef<TJsonWriter<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>> Writer = TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&OutputString);
     FJsonSerializer::Serialize(LogEntry.ToSharedRef(), Writer);

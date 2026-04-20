@@ -111,13 +111,8 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring", meta = (ClampMin = "0.0", ClampMax = "100.0", UIMin = "0.0", UIMax = "100.0"))
         float BaseScore;
 
-    // 有効射程 (cm)
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring")
-        float MaxRange;
-
-    // 再使用待機時間 (秒)
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring")
-        float CooldownTime;
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring|Stimulus")
+        TMap<FGameplayTag, float> StimulusScoreBonuses;
 
     // 各性格によるスコア補正の影響度
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring|Personality")
@@ -131,6 +126,14 @@ public:
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring|Personality")
         float CoorperativeWeight = 0.0f;
+
+    // 有効射程 (cm)
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring")
+        float MaxRange;
+
+    // 再使用待機時間 (秒)
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring")
+        float CooldownTime;
 
     // --- Execution（実行時データ） ---
 

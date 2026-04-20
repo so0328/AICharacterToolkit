@@ -1,13 +1,13 @@
-#pragma once
+ï»¿#pragma once
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
-#include "CUBECharacter.h" // FCUBEThoughtLogData ‚Æ ACUBECharacter ‚Ì’è‹`‚Ì‚½‚ß
+#include "CUBECharacter.h" // FCUBEThoughtLogData ã¨ ACUBECharacter ã®å®šç¾©ã®ãŸã‚
 #include "CUBEThoughtVisualizerComponent.generated.h"
 
 /*
- * AIvl‚Ì‰Â‹‰»—pƒRƒ“ƒ|[ƒlƒ“ƒg
- * ƒI[ƒi[ƒLƒƒƒ‰ƒNƒ^[‚ÌvlXVƒfƒŠƒQ[ƒg‚ğw“Ç‚µAÅV‚Ì•]‰¿ƒXƒRƒA‚ğUIiBlueprintj‚Ö“`’B‚·‚é
+ * AIæ€è€ƒã®å¯è¦–åŒ–ç”¨ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆ
+ * ã‚ªãƒ¼ãƒŠãƒ¼ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã®æ€è€ƒæ›´æ–°ãƒ‡ãƒªã‚²ãƒ¼ãƒˆã‚’è³¼èª­ã—ã€æœ€æ–°ã®è©•ä¾¡ã‚¹ã‚³ã‚¢ã‚’UIï¼ˆBlueprintï¼‰ã¸ä¼é”ã™ã‚‹
  */
 UCLASS(Blueprintable, ClassGroup = (CUBE), meta = (BlueprintSpawnableComponent))
 class AICHARACTERTOOLKIT_API UCUBEThoughtVisualizerComponent : public UActorComponent
@@ -20,11 +20,11 @@ public:
 protected:
     virtual void BeginPlay() override;
 
-    // ƒLƒƒƒ‰ƒNƒ^[–{‘Ì‚©‚ç‚ÌvlXV’Ê’m‚ğˆ—‚·‚éƒR[ƒ‹ƒoƒbƒN
+    // ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼æœ¬ä½“ã‹ã‚‰ã®æ€è€ƒæ›´æ–°é€šçŸ¥ã‚’å‡¦ç†ã™ã‚‹ã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
     UFUNCTION()
         void OnThoughtUpdatedReceived();
 
-    // BP‘¤‚ÌUIiWBP_CUBE_ ƒvƒŒƒtƒBƒbƒNƒX‚ÌƒEƒBƒWƒFƒbƒg“™j‚ÖÅV‚Ìvlƒf[ƒ^‚ğ“n‚·ƒCƒxƒ“ƒg
+    // BPå´ã®UIï¼ˆWBP_CUBE_ ãƒ—ãƒ¬ãƒ•ã‚£ãƒƒã‚¯ã‚¹ã®ã‚¦ã‚£ã‚¸ã‚§ãƒƒãƒˆç­‰ï¼‰ã¸æœ€æ–°ã®æ€è€ƒãƒ‡ãƒ¼ã‚¿ã‚’æ¸¡ã™ã‚¤ãƒ™ãƒ³ãƒˆ
     UFUNCTION(BlueprintImplementableEvent, Category = "CUBE|AI|Thought")
         void ReceiveThoughtLogs(const TArray<FCUBEThoughtLogData>& ThoughtLogs);
 };

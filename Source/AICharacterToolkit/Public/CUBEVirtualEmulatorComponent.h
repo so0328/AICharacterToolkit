@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
@@ -6,8 +6,8 @@
 #include "CUBEVirtualEmulatorComponent.generated.h"
 
 /*
- * ƒGƒ~ƒ…ƒŒ[ƒ^[—pƒXƒRƒAã‘‚«ƒf[ƒ^
- * “Á’è‚ÌƒAƒNƒVƒ‡ƒ“‚ÌƒXƒRƒA‚ğ‹­§“I‚Éã‘‚«‚·‚é‚½‚ß‚Ìİ’è‚ğ•Û‚·‚é
+ * ã‚¨ãƒŸãƒ¥ãƒ¬ãƒ¼ã‚¿ãƒ¼ç”¨ã‚¹ã‚³ã‚¢ä¸Šæ›¸ããƒ‡ãƒ¼ã‚¿
+ * ç‰¹å®šã®ã‚¢ã‚¯ã‚·ãƒ§ãƒ³ã®ã‚¹ã‚³ã‚¢ã‚’å¼·åˆ¶çš„ã«ä¸Šæ›¸ãã™ã‚‹ãŸã‚ã®è¨­å®šã‚’ä¿æŒã™ã‚‹
  */
 USTRUCT(BlueprintType)
 struct FCUBEScoreOverrideData
@@ -22,8 +22,8 @@ struct FCUBEScoreOverrideData
 };
 
 /*
- * ‰¼‘z’mŠoƒGƒ~ƒ…ƒŒ[ƒ^[ƒRƒ“ƒ|[ƒlƒ“ƒg
- * ŠJ”­—pUIiƒGƒ~ƒ…ƒŒ[ƒ^[j‚©‚ç‚Ì“ü—Í‚ğó‚¯•t‚¯AAI‚ÌƒXƒRƒAŒvZ‚É‰î“ü‚·‚é
+ * ä»®æƒ³çŸ¥è¦šã‚¨ãƒŸãƒ¥ãƒ¬ãƒ¼ã‚¿ãƒ¼ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆ
+ * é–‹ç™ºç”¨UIï¼ˆã‚¨ãƒŸãƒ¥ãƒ¬ãƒ¼ã‚¿ãƒ¼ï¼‰ã‹ã‚‰ã®å…¥åŠ›ã‚’å—ã‘ä»˜ã‘ã€AIã®ã‚¹ã‚³ã‚¢è¨ˆç®—ã«ä»‹å…¥ã™ã‚‹
  */
 UCLASS(ClassGroup = (CUBE), meta = (BlueprintSpawnableComponent))
 class AICHARACTERTOOLKIT_API UCUBEVirtualEmulatorComponent : public UActorComponent
@@ -35,17 +35,17 @@ public:
 
     // --- Emulator Data ---
 
-    // ƒAƒNƒVƒ‡ƒ“–¼‚Æã‘‚«ƒf[ƒ^‚Ìƒ}ƒbƒsƒ“ƒO
+    // ã‚¢ã‚¯ã‚·ãƒ§ãƒ³åã¨ä¸Šæ›¸ããƒ‡ãƒ¼ã‚¿ã®ãƒãƒƒãƒ”ãƒ³ã‚°
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Emulator")
         TMap<FName, FCUBEScoreOverrideData> ScoreOverrides;
 
     // --- Emulator Interface ---
 
-    // UI‚©‚ç‚Ì“ü—Í‚ğó‚¯æ‚èA“Á’èƒAƒNƒVƒ‡ƒ“‚ÌƒXƒRƒAã‘‚«ó‘Ô‚ğXV‚·‚é
+    // UIã‹ã‚‰ã®å…¥åŠ›ã‚’å—ã‘å–ã‚Šã€ç‰¹å®šã‚¢ã‚¯ã‚·ãƒ§ãƒ³ã®ã‚¹ã‚³ã‚¢ä¸Šæ›¸ãçŠ¶æ…‹ã‚’æ›´æ–°ã™ã‚‹
     UFUNCTION(BlueprintCallable, Category = "CUBE|Emulator")
         void SetScoreOverride(FName ActionName, bool bInIsActive, float InScore);
 
-    // Œ»İActionManager‚ª•Û‚µ‚Ä‚¢‚éC—LŒø‚ÈèD‚ğ‚·‚×‚Äæ“¾‚·‚é
+    // ç¾åœ¨ActionManagerãŒä¿æŒã—ã¦ã„ã‚‹ï¼Œæœ‰åŠ¹ãªæ‰‹æœ­ã‚’ã™ã¹ã¦å–å¾—ã™ã‚‹
     UFUNCTION(BlueprintCallable, BlueprintPure, Category = "CUBE|Emulator")
         TArray<UCUBEActionDefinition*> GetCurrentAvailableActions() const;
 };

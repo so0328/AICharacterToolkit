@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
@@ -6,9 +6,9 @@
 #include "CUBEThoughtLoggerSubsystem.generated.h"
 
 /*
- * AIvlƒƒOŠÇ—ƒTƒuƒVƒXƒeƒ€
- * ƒQ[ƒ€ƒvƒŒƒC’†‚ÌŠeƒLƒƒƒ‰ƒNƒ^[‚ÌvlŒ‹‰ÊiƒXƒRƒAj‚ğó‚¯æ‚èAƒƒ‚ƒŠ‚É’~Ï‚·‚éB
- * ƒQ[ƒ€I—¹iDeinitializej‚É JSON Lines Œ`®‚ÌƒƒOƒtƒ@ƒCƒ‹‚Æ‚µ‚ÄˆêŠ‡o—Í‚ğs‚¤B
+ * AIæ€è€ƒãƒ­ã‚°ç®¡ç†ã‚µãƒ–ã‚·ã‚¹ãƒ†ãƒ 
+ * ã‚²ãƒ¼ãƒ ãƒ—ãƒ¬ã‚¤ä¸­ã®å„ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã®æ€è€ƒçµæœï¼ˆã‚¹ã‚³ã‚¢ï¼‰ã‚’å—ã‘å–ã‚Šã€ãƒ¡ãƒ¢ãƒªã«è“„ç©ã™ã‚‹ã€‚
+ * ã‚²ãƒ¼ãƒ çµ‚äº†æ™‚ï¼ˆDeinitializeï¼‰ã« JSON Lines å½¢å¼ã®ãƒ­ã‚°ãƒ•ã‚¡ã‚¤ãƒ«ã¨ã—ã¦ä¸€æ‹¬å‡ºåŠ›ã‚’è¡Œã†ã€‚
  */
 UCLASS()
 class AICHARACTERTOOLKIT_API UCUBEThoughtLoggerSubsystem : public UWorldSubsystem
@@ -20,10 +20,10 @@ public:
     virtual void Initialize(FSubsystemCollectionBase& Collection) override;
     virtual void Deinitialize() override;
 
-    // ŠeƒLƒƒƒ‰ƒNƒ^[‚©‚çvlXV‚Ìƒ^ƒCƒ~ƒ“ƒO‚ÅŒÄ‚Ño‚³‚ê‚éó•tŒû
+    // å„ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã‹ã‚‰æ€è€ƒæ›´æ–°ã®ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã§å‘¼ã³å‡ºã•ã‚Œã‚‹å—ä»˜å£
     void RecordThoughtLog(const FString& CharacterID, const FString& CharacterDispName, const TArray<FCUBEThoughtLogData>& Logs);
 
 private:
-    // ƒfƒBƒXƒNƒAƒNƒZƒX•‰‰×‚ğ‰º‚°‚é‚½‚ßAo—Í’¼‘O‚Ü‚Å•Û‚µ‚Ä‚¨‚­JSON•¶š—ñ‚Ìƒoƒbƒtƒ@
+    // ãƒ‡ã‚£ã‚¹ã‚¯ã‚¢ã‚¯ã‚»ã‚¹è² è·ã‚’ä¸‹ã’ã‚‹ãŸã‚ã€å‡ºåŠ›ç›´å‰ã¾ã§ä¿æŒã—ã¦ãŠãJSONæ–‡å­—åˆ—ã®ãƒãƒƒãƒ•ã‚¡
     TArray<FString> LogLines;
 };

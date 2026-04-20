@@ -7,7 +7,7 @@
 
 ACUBEAIController::ACUBEAIController()
 {
-    AIPerceptionComp = CreateDefaultSubobject<UAIPerceptionComponent>(TEXT("AIPerceptionComp"));
+    // AIPerceptionComp = CreateDefaultSubobject<UAIPerceptionComponent>(TEXT("AIPerceptionComp"));
 }
 
 /* * ---------------------------------------------------------
@@ -42,5 +42,39 @@ void ACUBEAIController::OnPossess(APawn* InPawn)
     else
     {
         if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Debug: Cast Failed! Not a CUBECharacter?"));
+    }
+}
+
+/* * ---------------------------------------------------------
+ * 古い記憶を破棄する処理
+ * ---------------------------------------------------------
+ */
+void ACUBEAIController::CleanUpExpiredMemories()
+{
+    float CurrentTime = GetWorld()->GetTimeSeconds();
+
+    for (auto It = ActiveMemories.CreateIterator(); It; ++It)
+    {
+        // タグに紐づく記憶の配列を取得する
+        TArray<FCUBEMemoryRecord>& MemoryArray = It.Value().Records;
+
+        // 配列の要素を削除する場合は，インデックスのずれを防ぐため逆順でループする
+        for (int32 i = MemoryArray.Num() - 1; i >= 0; --i)
+        {
+            float ExpTime = MemoryArray[i].ExpirationTime;
+
+            // 有効期限が設定されている（> 0.0）かつ，現在時刻がそれを過ぎている場合
+            if (0.0f < ExpTime && ExpTime <= CurrentTime)
+            {
+                MemoryArray.RemoveAtSwap(i);
+            }
+        }
+
+        // 古い記憶を消して，このタグに紐づく配列が空になった場合
+        if (MemoryArray.IsEmpty())
+        {
+            // マップからタグ（キー）を取り除く
+            It.RemoveCurrent();
+        }
     }
 }

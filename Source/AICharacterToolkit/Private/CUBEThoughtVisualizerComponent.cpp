@@ -1,9 +1,9 @@
-#include "CUBEThoughtVisualizerComponent.h"
+ï»¿#include "CUBEThoughtVisualizerComponent.h"
 #include "CUBECharacter.h"
 
 UCUBEThoughtVisualizerComponent::UCUBEThoughtVisualizerComponent()
 {
-    // UIXV‚ÌƒgƒŠƒK[‚ÍƒfƒŠƒQ[ƒg‹ì“®‚Ås‚¤‚½‚ßATickˆ—‚Í–³Œø‰»‚µ‚Ä•‰‰×‚ğŒyŒ¸
+    // UIæ›´æ–°ã®ãƒˆãƒªã‚¬ãƒ¼ã¯ãƒ‡ãƒªã‚²ãƒ¼ãƒˆé§†å‹•ã§è¡Œã†ãŸã‚ã€Tickå‡¦ç†ã¯ç„¡åŠ¹åŒ–ã—ã¦è² è·ã‚’è»½æ¸›
     PrimaryComponentTick.bCanEverTick = false;
 }
 
@@ -11,7 +11,7 @@ void UCUBEThoughtVisualizerComponent::BeginPlay()
 {
     Super::BeginPlay();
 
-    // ƒI[ƒi[‚Å‚ ‚éCUBECharacter‚ÌvlXVƒfƒŠƒQ[ƒg‚ÉƒoƒCƒ“ƒh
+    // ã‚ªãƒ¼ãƒŠãƒ¼ã§ã‚ã‚‹CUBECharacterã®æ€è€ƒæ›´æ–°ãƒ‡ãƒªã‚²ãƒ¼ãƒˆã«ãƒã‚¤ãƒ³ãƒ‰
     if (ACUBECharacter* OwnerCharacter = Cast<ACUBECharacter>(GetOwner()))
     {
         OwnerCharacter->OnThoughtUpdated.AddDynamic(this, &UCUBEThoughtVisualizerComponent::OnThoughtUpdatedReceived);
@@ -20,7 +20,7 @@ void UCUBEThoughtVisualizerComponent::BeginPlay()
 
 void UCUBEThoughtVisualizerComponent::OnThoughtUpdatedReceived()
 {
-    // ÅV‚Ìvlƒf[ƒ^‚ğæ“¾‚µ‚ÄBPiUIj‘¤‚Ö“]‘—
+    // æœ€æ–°ã®æ€è€ƒãƒ‡ãƒ¼ã‚¿ã‚’å–å¾—ã—ã¦BPï¼ˆUIï¼‰å´ã¸è»¢é€
     if (ACUBECharacter* OwnerCharacter = Cast<ACUBECharacter>(GetOwner()))
     {
         ReceiveThoughtLogs(OwnerCharacter->CurrentThoughtLogs);
