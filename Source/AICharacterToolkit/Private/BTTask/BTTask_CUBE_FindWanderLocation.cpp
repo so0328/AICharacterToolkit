@@ -3,7 +3,8 @@
 #include "AIController.h"
 #include "CUBECharacter.h"
 #include "CUBECharacterData.h"
-#include "NavigationSystem.h"
+#include "CUBEHexUtility.h"
+#include "CUBEHexNavigatorSubsystem.h"
 
 UBTTask_CUBE_FindWanderLocation::UBTTask_CUBE_FindWanderLocation()
 {
@@ -26,22 +27,27 @@ EBTNodeResult::Type UBTTask_CUBE_FindWanderLocation::ExecuteTask(UBehaviorTreeCo
 
     // 移動半径を動的に計算する
     float SearchRadius = BaseRadius + (Proactive * 100.0f) - (Conservative * 100.0f);
-
-    // 最小1mは動くようにする
     SearchRadius = FMath::Max(300.0f, SearchRadius);
 
-    // ランダムな移動座標を取得する
-    UNavigationSystemV1* NavSys = UNavigationSystemV1::GetCurrent(OwnerCharacter->GetWorld());
-    if (!NavSys) return EBTNodeResult::Failed;
+    // --- Hex空間を使った目的地計算 ---
 
-    FNavLocation RandomLocation;
-    bool bFound = NavSys->GetRandomReachablePointInRadius(OwnerCharacter->GetActorLocation(), SearchRadius, RandomLocation);
-
-    if (bFound)
+    float CurrentHexSize = 200.0f;
+    if (UCUBEHexNavigatorSubsystem* Navigator = OwnerCharacter->GetWorld()->GetSubsystem<UCUBEHexNavigatorSubsystem>())
     {
-        OwnerComp.GetBlackboardComponent()->SetValueAsVector(TargetLocationKey.SelectedKeyName, RandomLocation.Location);
-        return EBTNodeResult::Succeeded;
+        CurrentHexSize = Navigator->GlobalHexSize;
     }
 
-    return EBTNodeResult::Failed;
+    int32 RadiusInHexes = FMath::RoundToInt(SearchRadius / CurrentHexSize);
+
+    FCUBEHexIndex CurrentHex = UCUBEHexUtility::WorldToHex(OwnerCharacter->GetActorLocation(), CurrentHexSize);
+
+    int32 QOffset = FMath::RandRange(-RadiusInHexes, RadiusInHexes);
+    int32 ROffset = FMath::RandRange(-RadiusInHexes, RadiusInHexes);
+    FCUBEHexIndex TargetHex(CurrentHex.Q + QOffset, CurrentHex.R + ROffset);
+
+    FVector RandomLocation = UCUBEHexUtility::HexToWorld(TargetHex, CurrentHexSize, OwnerCharacter->GetActorLocation().Z);
+
+    OwnerComp.GetBlackboardComponent()->SetValueAsVector(TargetLocationKey.SelectedKeyName, RandomLocation);
+
+    return EBTNodeResult::Succeeded;
 }

@@ -17,10 +17,10 @@ UENUM(BlueprintType)
 enum class ECUBENormType : uint8
 {
     Norm01 UMETA(DisplayName = "規範01（ここに意味を書く）"),
-    Norm02 UMETA(DisplayName = "規範02：単一動作継続の回避（Avoid Monotony）"),
+    Norm02 UMETA(DisplayName = "規範02：単一動作継続の回避"),
     Norm03 UMETA(DisplayName = "規範03（ここに意味を書く）"),
     Norm04 UMETA(DisplayName = "規範04（ここに意味を書く）"),
-    Norm05 UMETA(DisplayName = "規範05（ここに意味を書く）"),
+    Norm05 UMETA(DisplayName = "規範05：空間情報の知覚と適応"),
     Norm06 UMETA(DisplayName = "規範06（ここに意味を書く）"),
     Norm07 UMETA(DisplayName = "規範07（外部刺激への反応）")
 };

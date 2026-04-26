@@ -1,7 +1,12 @@
 #include "CUBEFactEmitterComponent.h"
-#include "Components/SphereComponent.h"
 #include "CUBEActionManagerComponent.h"
+#include "CUBEHexNavigatorSubsystem.h"
+#include "CUBEHexUtility.h"
+#include "CUBEHexSpaceVisualizer.h"
+#include "Components/SphereComponent.h"
 #include "GameFramework/Actor.h"
+#include "Kismet/GameplayStatics.h"
+
 
 UFactEmitterComponent::UFactEmitterComponent()
 {
@@ -9,10 +14,11 @@ UFactEmitterComponent::UFactEmitterComponent()
     DetectionRadius = 0.0f;
 }
 
-void UFactEmitterComponent::InitializeEmitter(float InRadius, const FGameplayTagQuery& InQuery, const TArray<UCUBEActionDefinition*>& InActions, USphereComponent* InSphereComp)
+void UFactEmitterComponent::InitializeEmitter(float InRadius, const FGameplayTagQuery& InQuery, const TArray<UCUBEActionDefinition*>& InActions, const FGameplayTagContainer& InFacts, USphereComponent* InSphereComp)
 {
     DetectionRadius = InRadius;
     FilterQuery = InQuery;
+    EmittedFacts = InFacts;
 
     // TObjectPtrの配列へ安全に詰め替える
     AffordanceActions.Empty();
@@ -36,6 +42,81 @@ void UFactEmitterComponent::InitializeEmitter(float InRadius, const FGameplayTag
         TriggerSphere->OnComponentBeginOverlap.AddDynamic(this, &UFactEmitterComponent::OnOverlapBegin);
         TriggerSphere->OnComponentEndOverlap.AddDynamic(this, &UFactEmitterComponent::OnOverlapEnd);
     }
+}
+
+void UFactEmitterComponent::BeginPlay()
+{
+    Super::BeginPlay();
+
+    // 発信する事実がない，または半径が設定されていない場合は何もしない
+    if (EmittedFacts.IsEmpty() || DetectionRadius <= 0.0f) return;
+
+    UWorld* World = GetWorld();
+    if (!World) return;
+
+    UCUBEHexNavigatorSubsystem* NavSubsystem = World->GetSubsystem<UCUBEHexNavigatorSubsystem>();
+    if (!NavSubsystem) return;
+
+    float HexSize = NavSubsystem->GlobalHexSize;
+    if (HexSize <= 0.0f) return;
+
+    FVector CenterLocation = GetOwner()->GetActorLocation();
+    FCUBEHexIndex CenterIndex = UCUBEHexUtility::WorldToHex(CenterLocation, HexSize);
+
+    // 半径をHexマスに変換
+    int32 RadiusInHex = FMath::CeilToInt(DetectionRadius / HexSize);
+
+    FCollisionQueryParams TraceParams;
+    TraceParams.AddIgnoredActor(GetOwner());
+
+    // 自身の周囲のHexマスを走査
+    for (int32 q = -RadiusInHex; q <= RadiusInHex; q++)
+    {
+        int32 r1 = FMath::Max(-RadiusInHex, -q - RadiusInHex);
+        int32 r2 = FMath::Min(RadiusInHex, -q + RadiusInHex);
+
+        for (int32 r = r1; r <= r2; r++)
+        {
+            FCUBEHexIndex CurrentIndex(CenterIndex.Q + q, CenterIndex.R + r);
+            FVector HexCenter = UCUBEHexUtility::HexToWorld(CurrentIndex, HexSize, CenterLocation.Z);
+
+            FHitResult GroundHit;
+            FVector TraceStart = HexCenter + FVector(0, 0, 500.0f);
+            FVector TraceEnd = HexCenter - FVector(0, 0, 1000.0f);
+
+            if (World->LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECC_Visibility, TraceParams))
+            {
+                HexCenter.Z = GroundHit.ImpactPoint.Z;
+            }
+
+            float Distance3D = FVector::Dist(CenterLocation, HexCenter);
+            if (Distance3D > DetectionRadius) continue;
+
+            float Intensity = (1.0f - (Distance3D / DetectionRadius)) * 100.0f;
+
+            for (const FGameplayTag& Tag : EmittedFacts)
+            {
+                NavSubsystem->AddFactToHex(CurrentIndex, Tag.GetTagName(), Intensity);
+            }
+        }
+    }
+
+    // --- タグ名表示 ---
+    FColor TextColor = FColor::White;
+    FName FirstTag = EmittedFacts.GetByIndex(0).GetTagName();
+
+    if (AActor* VisualizerActor = UGameplayStatics::GetActorOfClass(World, ACUBEHexSpaceVisualizer::StaticClass()))
+    {
+        if (ACUBEHexSpaceVisualizer* Viz = Cast<ACUBEHexSpaceVisualizer>(VisualizerActor))
+        {
+            if (FColor* FoundColor = Viz->FactColorMap.Find(FirstTag))
+            {
+                TextColor = *FoundColor;
+            }
+        }
+    }
+
+    DrawDebugString(World, CenterLocation + FVector(0, 0, 100), FirstTag.ToString(), nullptr, TextColor, 99999.0f, true, 1.5f);
 }
 
 void UFactEmitterComponent::OnOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)

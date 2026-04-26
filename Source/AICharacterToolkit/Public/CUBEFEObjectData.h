@@ -34,4 +34,12 @@ public:
     // 条件を満たした対象に配るアクションの参照リスト
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CUBE|FEO|Affordance");
     TArray<TObjectPtr<UCUBEActionDefinition>> AffordanceActions;
+
+    // 空間に発信する事実のリスト
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CUBE|FEO|Facts")
+        FGameplayTagContainer EmittedFacts;
+
+    // 中心部での最大強度
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CUBE|FEO|Facts")
+        float BasaIntensity = 100.0f;
 };

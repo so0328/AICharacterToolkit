@@ -38,8 +38,9 @@ void ACUBEFEObject::OnConstruction(const FTransform& Transform)
         SphereComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
         SphereComponent->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
 
+        MeshComponent->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
+
         // 3. FEコンポーネントの初期化（自身のアクティブ化）
-        // ※ 念のため生のポインタ配列として渡すための変換を挟みます
         TArray<UCUBEActionDefinition*> RawActions;
         for (auto Action : FEOData->AffordanceActions)
         {
@@ -50,12 +51,13 @@ void ACUBEFEObject::OnConstruction(const FTransform& Transform)
             FEOData->DetectionRadius,
             FEOData->FilterQuery,
             RawActions,
+            FEOData->EmittedFacts,
             SphereComponent
         );
     }
     else
     {
-        // DAが外されたら見た目と判定をリセットする安全処理
+        // DAが外されたら見た目と判定をリセット
         MeshComponent->SetStaticMesh(nullptr);
         SphereComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     }

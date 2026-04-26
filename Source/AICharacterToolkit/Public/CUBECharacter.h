@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "CUBEHexTypes.h"
 #include "CUBECharacter.generated.h"
 
 class UBehaviorTree;
@@ -30,8 +31,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCUBEThoughtUpdatedDelegate);
 
 /*
  * 全キャラクター共通の器（ベースクラス）
- * データ駆動アーキテクチャのコアであり、UCUBECharacterData をセットすることで
- * 個別のキャラクターとしての見た目や振る舞いが動的に構築される。
+ * UCUBECharacterData をセットすることで個別のキャラクターとしての見た目や振る舞いが動的に構築される
  */
 UCLASS()
 class AICHARACTERTOOLKIT_API ACUBECharacter : public ACharacter
@@ -77,6 +77,14 @@ public:
     // 最新の思考スコアをUIやサブシステムへ伝達する
     UFUNCTION(BlueprintCallable, Category = "CUBE|AI|Thought")
         void UpdateThoughtLogs(const TArray<FCUBEThoughtLogData>& NewLogs);
+
+    // 現在自分がいるHexマスの番地
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CUBE|Hex")
+        FCUBEHexIndex CurrentHexIndex;
+
+    // 空間システムからPushされる周囲6マスの情報
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CUBE|Hex")
+        TArray<FCUBEHexCellData> HexOptions;
 
 private:
     // --- 内部処理 ---

@@ -24,22 +24,27 @@ public:
     //  --- 器から流し込まれるデータ ---
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CUBE|FE|State")
+        float DetectionRadius;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CUBE|FE|State")
         FGameplayTagQuery FilterQuery;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CUBE|FE|State")
         TArray<TObjectPtr<UCUBEActionDefinition>> AffordanceActions;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CUBE|FE|State")
-        float DetectionRadius;
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CUBE|FE|State")
+        FGameplayTagContainer EmittedFacts;
 
     // --- 初期化・起動 ---
 
     UFUNCTION(BlueprintCallable, Category = "CUBE|FE")
-        void InitializeEmitter(float InRadius, const FGameplayTagQuery& InQuery, const TArray<UCUBEActionDefinition*>& InActions, USphereComponent* InSphereComp);
+        void InitializeEmitter(float InRadius, const FGameplayTagQuery& InQuery, const TArray<UCUBEActionDefinition*>& InActions, const FGameplayTagContainer& InFacts, USphereComponent* InSphereComp);
 
 protected:
     UPROPERTY(Transient)
         TObjectPtr<USphereComponent> TriggerSphere;
+
+    virtual void BeginPlay() override;
 
     // 侵入・退出イベント
     UFUNCTION()
