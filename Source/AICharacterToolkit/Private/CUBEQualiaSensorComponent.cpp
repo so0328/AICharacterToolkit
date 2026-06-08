@@ -70,7 +70,7 @@ void UCUBEQualiaSensorComponent::OnVisionOverlapBegin(
 {
     if (OtherActor && OtherActor != GetOwner())
     {
-        GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, FString::Printf(TEXT("QualiaSensor: %s を検知！"), *OtherActor->GetName()));
+        GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Green, FString::Printf(TEXT("QualiaSensor: %s を検知！"), *OtherActor->GetName()));
     }
 
     if (!OtherActor || OtherActor == GetOwner() || !CachedOwnerCharacter || !CachedDA) return;
@@ -141,6 +141,7 @@ void UCUBEQualiaSensorComponent::OnVisionOverlapBegin(
                 NewRecord.LastKnownLocation = TargetLoc;
                 NewRecord.ExpirationTime = GetWorld()->GetTimeSeconds() + 5.0f;
 
+                /*
                 // ControllerのActiveMemoriesへ書き込み
                 FCUBEMemoryRecordContainer& Container = AIController->ActiveMemories.FindOrAdd(*MeaningTag);
 
@@ -153,10 +154,11 @@ void UCUBEQualiaSensorComponent::OnVisionOverlapBegin(
                 else
                 {
                     Container.Records.Add(NewRecord);
-                }
+                }*/
+                AIController->AddOrUpdateMemory(*MeaningTag, NewRecord);
 
                 // 動作確認
-                GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Green, FString::Printf(TEXT("Qualia: %s は '%s' だと認識した"), *OtherActor->GetName(), *MeaningTag->ToString()));
+                if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Green, FString::Printf(TEXT("Qualia: %s は '%s' だと認識した"), *OtherActor->GetName(), *MeaningTag->ToString()));
             }
         }
     }

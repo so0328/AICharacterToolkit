@@ -19,7 +19,7 @@ enum class ECUBEActionSource : uint8
 {
     Innate      UMETA(DisplayName = "Innate"),      // 基本アクション
     Equipment   UMETA(DisplayName = "Equipment"),   // 装備アクション
-    FactEmitter UMETA(DisplayName = "Fact Emitter") // FEアクション
+    FactEmitter UMETA(DisplayName = "Fact Emitter") // 環境アクション
 };
 
 /*
@@ -135,6 +135,18 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Scoring")
         float CooldownTime;
 
+    // --- Execution Conditions（実行の前提条件） ---
+
+    // ①キャラクターの状態に対する条件
+    // 参照先：ActionManager -> ActiveTags
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Condition")
+        FGameplayTagQuery SelfTagCondition;
+
+    // ②キャラクターの記憶に対する条件
+    // 参照先：AIController -> ActiveMemories
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Condition")
+        FGameplayTagQuery MemoryTagCondition;
+
     // --- Execution（実行時データ） ---
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Execution")
@@ -145,6 +157,9 @@ public:
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Action|Execution")
         ECUBEMovementPolicy MovementPolicy;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Action|Effect")
+        FGameplayTag HitEffectTag;
 
 public:
     // =========================================================================

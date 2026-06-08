@@ -1,7 +1,8 @@
-#include "CUBEAIController.h"
+ï»¿#include "CUBEAIController.h"
 #include "CUBECharacter.h"
 #include "CUBECharacterData.h"
 #include "BehaviorTree/BehaviorTree.h"
+#include "BehaviorTree/BlackboardComponent.h"
 #include "Perception/AIPerceptionComponent.h"
 #include "Engine/Engine.h"
 
@@ -11,22 +12,22 @@ ACUBEAIController::ACUBEAIController()
 }
 
 /* * ---------------------------------------------------------
- * œßˆËiPossessj‚Ìˆ—
+ * æ†‘ä¾ï¼ˆPossessï¼‰æ™‚ã®å‡¦ç†
  * ---------------------------------------------------------
  */
 void ACUBEAIController::OnPossess(APawn* InPawn)
 {
     Super::OnPossess(InPawn);
 
-    if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, TEXT("Debug: OnPossess Called!"));
+    if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Cyan, TEXT("Debug: OnPossess Called!"));
 
-    // œßˆË‘ÎÛ‚ğCUBEƒLƒƒƒ‰ƒNƒ^[‚Æ‚µ‚ÄƒLƒƒƒXƒg
+    // æ†‘ä¾å¯¾è±¡ã‚’CUBEã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã¨ã—ã¦ã‚­ãƒ£ã‚¹ãƒˆ
     ACUBECharacter* CUBEChar = Cast<ACUBECharacter>(InPawn);
     if (CUBEChar)
     {
         if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Cyan, TEXT("Debug: CUBECharacter Cast Success!"));
 
-        // ƒLƒƒƒ‰ƒNƒ^[–{‘Ì‚Å‚Í‚È‚­AƒZƒbƒg‚³‚ê‚Ä‚¢‚éDA‚©‚çBehaviorTree‚ğæ“¾
+        // ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼æœ¬ä½“ã§ã¯ãªãã€ã‚»ãƒƒãƒˆã•ã‚Œã¦ã„ã‚‹DAã‹ã‚‰BehaviorTreeã‚’å–å¾—
         if (CUBEChar->CharacterData && CUBEChar->CharacterData->AIBehavior)
         {
             FString BTName = CUBEChar->CharacterData->AIBehavior->GetName();
@@ -46,7 +47,7 @@ void ACUBEAIController::OnPossess(APawn* InPawn)
 }
 
 /* * ---------------------------------------------------------
- * ŒÃ‚¢‹L‰¯‚ğ”jŠü‚·‚éˆ—
+ * å¤ã„è¨˜æ†¶ã‚’ç ´æ£„ã™ã‚‹å‡¦ç†
  * ---------------------------------------------------------
  */
 void ACUBEAIController::CleanUpExpiredMemories()
@@ -55,26 +56,60 @@ void ACUBEAIController::CleanUpExpiredMemories()
 
     for (auto It = ActiveMemories.CreateIterator(); It; ++It)
     {
-        // ƒ^ƒO‚É•R‚Ã‚­‹L‰¯‚Ì”z—ñ‚ğæ“¾‚·‚é
+        // ã‚¿ã‚°ã«ç´ã¥ãè¨˜æ†¶ã®é…åˆ—ã‚’å–å¾—ã™ã‚‹
         TArray<FCUBEMemoryRecord>& MemoryArray = It.Value().Records;
 
-        // ”z—ñ‚Ì—v‘f‚ğíœ‚·‚éê‡‚ÍCƒCƒ“ƒfƒbƒNƒX‚Ì‚¸‚ê‚ğ–h‚®‚½‚ß‹t‡‚Åƒ‹[ƒv‚·‚é
+        // é…åˆ—ã®è¦ç´ ã‚’å‰Šé™¤ã™ã‚‹å ´åˆã¯ï¼Œã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã®ãšã‚Œã‚’é˜²ããŸã‚é€†é †ã§ãƒ«ãƒ¼ãƒ—ã™ã‚‹
         for (int32 i = MemoryArray.Num() - 1; i >= 0; --i)
         {
             float ExpTime = MemoryArray[i].ExpirationTime;
 
-            // —LŒøŠúŒÀ‚ªİ’è‚³‚ê‚Ä‚¢‚éi> 0.0j‚©‚ÂCŒ»İ‚ª‚»‚ê‚ğ‰ß‚¬‚Ä‚¢‚éê‡
+            // æœ‰åŠ¹æœŸé™ãŒè¨­å®šã•ã‚Œã¦ã„ã‚‹ï¼ˆ> 0.0ï¼‰ã‹ã¤ï¼Œç¾åœ¨æ™‚åˆ»ãŒãã‚Œã‚’éãã¦ã„ã‚‹å ´åˆ
             if (0.0f < ExpTime && ExpTime <= CurrentTime)
             {
                 MemoryArray.RemoveAtSwap(i);
             }
         }
 
-        // ŒÃ‚¢‹L‰¯‚ğÁ‚µ‚ÄC‚±‚Ìƒ^ƒO‚É•R‚Ã‚­”z—ñ‚ª‹ó‚É‚È‚Á‚½ê‡
+        // å¤ã„è¨˜æ†¶ã‚’æ¶ˆã—ã¦ï¼Œã“ã®ã‚¿ã‚°ã«ç´ã¥ãé…åˆ—ãŒç©ºã«ãªã£ãŸå ´åˆ
         if (MemoryArray.IsEmpty())
         {
-            // ƒ}ƒbƒv‚©‚çƒ^ƒOiƒL[j‚ğæ‚èœ‚­
+            // ãƒãƒƒãƒ—ã‹ã‚‰ã‚¿ã‚°ï¼ˆã‚­ãƒ¼ï¼‰ã‚’å–ã‚Šé™¤ã
             It.RemoveCurrent();
+        }
+    }
+}
+
+/* * ---------------------------------------------------------
+ * è¨˜æ†¶ã®è¿½åŠ ã¨BBã¸ã®æ›¸ãè¾¼ã¿
+ * ---------------------------------------------------------
+ */
+void ACUBEAIController::AddOrUpdateMemory(FGameplayTag MeaningTag, const FCUBEMemoryRecord& NewRecord)
+{
+    // è¨˜æ†¶ã®æ›´æ–°
+    FCUBEMemoryRecordContainer& Container = ActiveMemories.FindOrAdd(MeaningTag);
+    int32 Index = Container.Records.IndexOfByKey(NewRecord);
+    if (Index != INDEX_NONE)
+    {
+        Container.Records[Index] = NewRecord;
+    }
+    else
+    {
+        Container.Records.Add(NewRecord);
+    }
+
+    // ãƒ–ãƒ©ãƒƒã‚¯ãƒœãƒ¼ãƒ‰ã¸ã®æ›¸ãè¾¼ã¿
+    // ã‚¨ãƒ‡ã‚£ã‚¿ã§è¨­å®šã—ãŸè¾æ›¸ã®ä¸­ã«ä»Šå›å—ã‘å–ã£ãŸæ„å‘³ã‚¿ã‚°ãŒå­˜åœ¨ã™ã‚‹ã‹ï¼Ÿ
+    if (MemoryToBlackboardMap.Contains(MeaningTag))
+    {
+        // è¾æ›¸ã‹ã‚‰BBã‚­ãƒ¼åã‚’å–ã‚Šå‡ºã™
+        FName BBKeyName = MemoryToBlackboardMap[MeaningTag];
+
+        if (UBlackboardComponent* BBComp = GetBlackboardComponent())
+        {
+            BBComp->SetValueAsObject(BBKeyName, NewRecord.TargetActor);
+
+            if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Orange, FString::Printf(TEXT("BB Update: [%s] ã‚­ãƒ¼ã« %s ã‚’ã‚»ãƒƒãƒˆã—ã¾ã—ãŸ"), *BBKeyName.ToString(), *NewRecord.TargetActor->GetName()));
         }
     }
 }

@@ -6,6 +6,7 @@
 #include "CUBEAIController.generated.h"
 
 class UAIPerceptionComponent;
+class UBlackboatdComponent;
 
 /*
 *   個体が知覚・翻訳した情報の記憶レコード
@@ -74,4 +75,14 @@ public:
     // 古い記憶を破棄する処理
     UFUNCTION(BlueprintCallable, Category = "CUBE|AI|Memory")
         void CleanUpExpiredMemories();
+
+    // --- ブラックボード連携 ---
+
+    // どの記憶タグを，どのBBキーに書き込むかの辞書
+    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "CUBE|AI|Memory")
+        TMap<FGameplayTag, FName> MemoryToBlackboardMap;
+
+    // 記憶の追加とBBへの書き込みを同時に行う
+    UFUNCTION(BlueprintCallable, Category = "CUBE|AI|Memory")
+        void AddOrUpdateMemory(FGameplayTag MeaningTag, const FCUBEMemoryRecord& NewRecord);
 };

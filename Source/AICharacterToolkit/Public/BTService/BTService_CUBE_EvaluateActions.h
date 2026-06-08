@@ -33,4 +33,8 @@ protected:
     // 座標移動の対象となるターゲットロケーション
     UPROPERTY(EditAnywhere, Category = "CUBE|Blackboard")
         FBlackboardKeySelector TargetLocationKey;
+
+    // アクションの射程距離
+    UPROPERTY(EditAnywhere, Category = "CUBE|Blackboard")
+        FBlackboardKeySelector ActionRangeKey;
 };

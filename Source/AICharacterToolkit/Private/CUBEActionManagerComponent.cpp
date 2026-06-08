@@ -1,9 +1,11 @@
-#include "CUBEActionManagerComponent.h"
+ï»¿#include "CUBEActionManagerComponent.h"
 #include "CUBECharacter.h"
 #include "CUBECharacterData.h"
 #include "CUBEBodyTypeDataAsset.h"
 #include "CUBEEquipmentDataAsset.h"
+#include "CUBEStateChangeSubsystem.h"
 #include "GameFramework/Character.h"
+#include "Components/ShapeComponent.h"
 
 UCUBEActionManagerComponent::UCUBEActionManagerComponent()
 {
@@ -13,19 +15,19 @@ UCUBEActionManagerComponent::UCUBEActionManagerComponent()
 }
 
 /* * ---------------------------------------------------------
- * ‘•”õŠÇ—
+ * è£…å‚™ç®¡ç†
  * ---------------------------------------------------------
  */
 void UCUBEActionManagerComponent::EquipWeapon(const UCUBEEquipmentDataAsset* NewEquipmentData)
 {
-    // CUBECharacter‚Æ‚µ‚Äæ“¾‚µADataAsset‚Ö‚ÌƒAƒNƒZƒX‚ğŠm•Û‚·‚é
+    // CUBECharacterã¨ã—ã¦å–å¾—ã—ã€DataAssetã¸ã®ã‚¢ã‚¯ã‚»ã‚¹ã‚’ç¢ºä¿ã™ã‚‹
     ACUBECharacter* OwnerCharacter = Cast<ACUBECharacter>(GetOwner());
     if (!OwnerCharacter)
     {
         return;
     }
 
-    // Šù‘¶•Ší‚Ì”jŠü‚Æó‘Ô‚Ì‰Šú‰»
+    // æ—¢å­˜æ­¦å™¨ã®ç ´æ£„ã¨çŠ¶æ…‹ã®åˆæœŸåŒ–
     if (CurrentEquipmentActor)
     {
         CurrentEquipmentActor->Destroy();
@@ -40,17 +42,17 @@ void UCUBEActionManagerComponent::EquipWeapon(const UCUBEEquipmentDataAsset* New
 
     CurrentEquipmentData = nullptr;
 
-    // ƒf[ƒ^‚ª‚È‚¯‚ê‚Îu‘fèvˆµ‚¢‚Æ‚µCèD‚¾‚¯XV‚µ‚ÄI—¹
+    // ãƒ‡ãƒ¼ã‚¿ãŒãªã‘ã‚Œã°ã€Œç´ æ‰‹ã€æ‰±ã„ã¨ã—ï¼Œæ‰‹æœ­ã ã‘æ›´æ–°ã—ã¦çµ‚äº†
     if (!NewEquipmentData)
     {
         UpdateActiveDeck();
         return;
     }
 
-    // Šg’£èD“WŠJ‚Ì‚½‚ß‚Éƒf[ƒ^‚ğ•Û
+    // æ‹¡å¼µæ‰‹æœ­å±•é–‹ã®ãŸã‚ã«ãƒ‡ãƒ¼ã‚¿ã‚’ä¿æŒ
     CurrentEquipmentData = NewEquipmentData;
 
-    // ƒ\ƒPƒbƒg–¼‚Ì“®“I‰ğŒˆ (Data-Driven Attachment)
+    // ã‚½ã‚±ãƒƒãƒˆåã®å‹•çš„è§£æ±º (Data-Driven Attachment)
     FName TargetSocketName = NewEquipmentData->AttachPointName;
 
     if (OwnerCharacter->CharacterData && OwnerCharacter->CharacterData->BodyType)
@@ -64,7 +66,7 @@ void UCUBEActionManagerComponent::EquipWeapon(const UCUBEEquipmentDataAsset* New
         }
     }
 
-    // ‘•”õ•i‚ÌƒXƒ|[ƒ“‚ÆƒAƒ^ƒbƒ`
+    // è£…å‚™å“ã®ã‚¹ãƒãƒ¼ãƒ³ã¨ã‚¢ã‚¿ãƒƒãƒ
     if (NewEquipmentData->EquipmentActorClass)
     {
         FActorSpawnParameters SpawnParams;
@@ -82,23 +84,35 @@ void UCUBEActionManagerComponent::EquipWeapon(const UCUBEEquipmentDataAsset* New
             );
 
             CurrentEquipmentActor->SetActorRelativeTransform(NewEquipmentData->RelativeTransform);
+
+            TArray<UShapeComponent*> ShapeComps;
+            CurrentEquipmentActor->GetComponents<UShapeComponent>(ShapeComps);
+
+            for (UShapeComponent* Shape : ShapeComps)
+            {
+                if (Shape && Shape->ComponentHasTag(FName("WeaponCollision")))
+                {
+                    Shape->OnComponentBeginOverlap.AddDynamic(this, &UCUBEActionManagerComponent::OnWeaponOverlap);
+                    Shape->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                }
+            }
         }
     }
 
-    // AI”F¯—pƒ^ƒO‚ÌXV
+    // AIèªè­˜ç”¨ã‚¿ã‚°ã®æ›´æ–°
     ActiveTags.AppendTags(NewEquipmentData->OwnedTags);
 
-    // èD‚ÌÅV‰»ˆ—‚ğŒÄ‚Ño‚·
+    // æ‰‹æœ­ã®æœ€æ–°åŒ–å‡¦ç†ã‚’å‘¼ã³å‡ºã™
     UpdateActiveDeck();
 }
 
 /* * ---------------------------------------------------------
- * ƒAƒNƒVƒ‡ƒ“èDŠÇ—
+ * ã‚¢ã‚¯ã‚·ãƒ§ãƒ³æ‰‹æœ­ç®¡ç†
  * ---------------------------------------------------------
  */
 void UCUBEActionManagerComponent::UpdateActiveDeck()
 {
-    // Œ»İ‚ÌèDƒŠƒXƒg‚ğ‰Šú‰»‚·‚é
+    // ç¾åœ¨ã®æ‰‹æœ­ãƒªã‚¹ãƒˆã‚’åˆæœŸåŒ–ã™ã‚‹
     // ActiveActionDeck.Reset();
 
     ACUBECharacter* OwnerCharacter = Cast<ACUBECharacter>(GetOwner());
@@ -107,12 +121,12 @@ void UCUBEActionManagerComponent::UpdateActiveDeck()
         return;
     }
 
-    // Šî–{E‘•”õƒAƒNƒVƒ‡ƒ“‚Ì‚İ‚ğ”z—ñ‚©‚çíœ‚µCFEƒAƒNƒVƒ‡ƒ“‚ÌèD‚Íc‚·
+    // åŸºæœ¬ãƒ»è£…å‚™ã‚¢ã‚¯ã‚·ãƒ§ãƒ³ã®ã¿ã‚’é…åˆ—ã‹ã‚‰å‰Šé™¤ã—ï¼ŒFEã‚¢ã‚¯ã‚·ãƒ§ãƒ³ã®æ‰‹æœ­ã¯æ®‹ã™
     ActiveActionDeck.RemoveAll([](const FCUBEActionContext& Context) {
         return Context.SourceType == ECUBEActionSource::Innate || Context.SourceType == ECUBEActionSource::Equipment;
     });
 
-    // Šî–{ƒAƒNƒVƒ‡ƒ“‚ÌContext‚ğì¬‚µ‚Ä’Ç‰Á
+    // åŸºæœ¬ã‚¢ã‚¯ã‚·ãƒ§ãƒ³ã®Contextã‚’ä½œæˆã—ã¦è¿½åŠ 
     if (OwnerCharacter->CharacterData)
     {
         for (const UCUBEActionDefinition* Def : OwnerCharacter->CharacterData->InnateActions)
@@ -128,7 +142,7 @@ void UCUBEActionManagerComponent::UpdateActiveDeck()
         }
     }
 
-    // Šg’£ƒAƒNƒVƒ‡ƒ“‚ÌContext‚ğì¬‚µ‚Ä’Ç‰Á
+    // æ‹¡å¼µã‚¢ã‚¯ã‚·ãƒ§ãƒ³ã®Contextã‚’ä½œæˆã—ã¦è¿½åŠ 
     if (CurrentEquipmentData)
     {
         for (const UCUBEActionDefinition* Def : CurrentEquipmentData->EquipmentActions)
@@ -151,7 +165,7 @@ void UCUBEActionManagerComponent::CleanUpExpiredActions()
 {
     float CurrentTime = GetWorld()->GetTimeSeconds();
 
-    // —LŒøŠúŒÀ‚ªØ‚ê‚Ä‚¢‚é‚à‚Ì‚ğíœ
+    // æœ‰åŠ¹æœŸé™ãŒåˆ‡ã‚Œã¦ã„ã‚‹ã‚‚ã®ã‚’å‰Šé™¤
     ActiveActionDeck.RemoveAll([CurrentTime](const FCUBEActionContext& Context) {
         return Context.ExpirationTime > 0.0f && CurrentTime > Context.ExpirationTime;
     });
@@ -164,12 +178,12 @@ void UCUBEActionManagerComponent::AddOrUpdateAction(const UCUBEActionDefinition*
     float CurrentTime = GetWorld()->GetTimeSeconds();
     float NewExpiration = (Lifespan > 0.0f) ? (CurrentTime + Lifespan) : 0.0f;
 
-    // d•¡ƒ`ƒFƒbƒN
+    // é‡è¤‡ãƒã‚§ãƒƒã‚¯
     for (FCUBEActionContext& Context : ActiveActionDeck)
     {
         if (Context.Definition == ActionDef && Context.SourceType == SourceType)
         {
-            // ‚·‚Å‚É‚Á‚Ä‚¢‚éê‡‚ÍAõ–½‚Æƒ^[ƒQƒbƒgî•ñ‚¾‚¯‚ğÅV‚Éã‘‚«i‰„’·j‚·‚é
+            // ã™ã§ã«æŒã£ã¦ã„ã‚‹å ´åˆã¯ã€å¯¿å‘½ã¨ã‚¿ãƒ¼ã‚²ãƒƒãƒˆæƒ…å ±ã ã‘ã‚’æœ€æ–°ã«ä¸Šæ›¸ãï¼ˆå»¶é•·ï¼‰ã™ã‚‹
             Context.ExpirationTime = NewExpiration;
             Context.TargetActor = TargetActor;
             Context.TargetLocation = TargetLocation;
@@ -177,7 +191,7 @@ void UCUBEActionManagerComponent::AddOrUpdateAction(const UCUBEActionDefinition*
         }
     }
 
-    // V‹K’Ç‰Á
+    // æ–°è¦è¿½åŠ 
     FCUBEActionContext NewContext;
     NewContext.Definition = ActionDef;
     NewContext.OwnerActor = GetOwner();
@@ -189,4 +203,50 @@ void UCUBEActionManagerComponent::AddOrUpdateAction(const UCUBEActionDefinition*
     ActiveActionDeck.Add(NewContext);
 
     OnActionDeckUpdated.Broadcast();
+}
+
+void UCUBEActionManagerComponent::OnWeaponOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+    if (!OtherActor || OtherActor == GetOwner() || !CurrentActiveAction.Definition) return;
+
+    if (CurrentActionHitTargets.Contains(OtherActor)) return;
+
+    CurrentActionHitTargets.Add(OtherActor);
+
+    if (UWorld* World = GetWorld())
+    {
+        if (UCUBEStateChangeSubsystem* StateEngine = World->GetSubsystem<UCUBEStateChangeSubsystem>())
+        {
+            FHitResult AdjustedHit = SweepResult;
+
+            AdjustedHit.ImpactPoint = OtherActor->GetActorLocation();
+
+            StateEngine->ReceiveActionHit(AdjustedHit, GetOwner(), CurrentActiveAction.Definition);
+        }
+    }
+}
+
+/* * ---------------------------------------------------------
+ * ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ¢ãƒ³ã‚¿ãƒ¼ã‚¸ãƒ¥æ¤œç´¢
+ * ---------------------------------------------------------
+ */
+UAnimMontage* UCUBEActionManagerComponent::GetMontageFromDictionary(const FGameplayTagContainer& SearchTags) const
+{
+    ACUBECharacter* OwnerCharacter = Cast<ACUBECharacter>(GetOwner());
+    if (!OwnerCharacter || !OwnerCharacter->CharacterData || !OwnerCharacter->CharacterData->BodyType)
+    {
+        return nullptr;
+    }
+
+    const UCUBEBodyTypeDataAsset* BodyType = OwnerCharacter->CharacterData->BodyType;
+
+    for (const FGameplayTag& Tag : SearchTags)
+    {
+        if (BodyType->AnimationDictionary.Contains(Tag))
+        {
+            return BodyType->AnimationDictionary[Tag];
+        }
+    }
+
+    return nullptr;
 }

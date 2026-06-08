@@ -39,6 +39,14 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CUBE|Equipment|Spawn")
         FName AttachPointName = FName("MainHand");
 
+    // --- 武器の当たり判定用ソケット ---
+    /*
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Trace")
+        FName TraceBaseSocketName = TEXT("Base");
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CUBE|Trace")
+        FName TraceTipSocketName = TEXT("Tip");*/
+
     // アタッチ時のトランスフォーム微調整用
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CUBE|Equipment|Spawn")
         FTransform RelativeTransform;

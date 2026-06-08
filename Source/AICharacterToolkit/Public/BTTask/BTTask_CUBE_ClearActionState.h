@@ -15,6 +15,9 @@ class AICHARACTERTOOLKIT_API UBTTask_CUBE_ClearActionState : public UBTTaskNode
 public:
     UBTTask_CUBE_ClearActionState();
 
+    UPROPERTY(EditAnywhere, Category = "CUBE|Blackboard")
+        FBlackboardKeySelector ActiveActionKey;
+
 protected:
     virtual EBTNodeResult::Type ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
 };

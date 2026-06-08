@@ -37,4 +37,12 @@ public:
     // 論理的な装備部位（例: "MainHand"）と実際のスケルトンのボーン名（例: "hand_r"）を紐づける
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|BodyType|Attachments")
         TMap<FString, FName> AttachmentMap;
+
+    /*
+    *   ---アニメーション辞書---
+    *   Key: 装備カテゴリタグ，アクションタグ
+    *   Value: この骨格専用のアニメーションモンタージュ
+    */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|BodyType|Animation")
+        TMap <FGameplayTag, TObjectPtr<UAnimMontage>> AnimationDictionary;
 };

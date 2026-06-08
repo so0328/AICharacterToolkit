@@ -1,5 +1,6 @@
 #include "BTTask/BTTask_CUBE_ClearActionState.h"
 #include "BehaviorTree/BehaviorTreeComponent.h"
+#include "BehaviorTree/BlackboardComponent.h"
 #include "CUBECharacter.h"
 #include "CUBECharacterData.h"
 #include "CUBEAIController.h"
@@ -70,6 +71,12 @@ EBTNodeResult::Type UBTTask_CUBE_ClearActionState::ExecuteTask(UBehaviorTreeComp
 
     // Managerの現在のアクション枠に空の構造体を上書きする
     ActionManager->CurrentActiveAction = FCUBEActionContext();
+
+    // ブラックボードを空にする
+    if (UBlackboardComponent* BBComp = OwnerComp.GetBlackboardComponent())
+    {
+        BBComp->ClearValue(ActiveActionKey.SelectedKeyName);
+    }
 
     // 片付け完了をシステムに報告
     return EBTNodeResult::Succeeded;

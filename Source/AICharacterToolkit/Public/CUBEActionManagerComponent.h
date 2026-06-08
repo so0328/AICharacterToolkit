@@ -56,6 +56,15 @@ public:
     UPROPERTY(BlueprintReadWrite, Category = "CUBE|State|Action")
         FCUBEActionContext CurrentActiveAction;
 
+    UPROPERTY(BlueprintReadOnly , Category = "CUBE|Action")
+        TArray<AActor*> CurrentActionHitTargets;
+
+    UFUNCTION(BlueprintCallable, Category = "CUBE|Action")
+        void ClearHitTargets() { CurrentActionHitTargets.Empty(); }
+
+    UFUNCTION(BlueprintCallable, Category = "CUBE|Action")
+        void OnWeaponOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+
     // --- State: Equipment & Tags ---
 
     // 現在装備している実体アクター
@@ -69,4 +78,10 @@ public:
     // 現在AIが認識している自身の状態・特性タグ（武器由来のタグ等を含む）
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|State|Tags")
         FGameplayTagContainer ActiveTags;
+
+    // --- Animation ---
+
+    // 渡されたタグコンテナから体格データのアニメーション辞書に合致するモンタージュを検索して返す
+    UFUNCTION(BlueprintCallable, Category = "CUBE|Action")
+        UAnimMontage* GetMontageFromDictionary(const FGameplayTagContainer& SearchTags) const;
 };

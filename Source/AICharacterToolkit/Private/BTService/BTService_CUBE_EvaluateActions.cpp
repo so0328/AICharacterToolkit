@@ -18,6 +18,7 @@ UBTService_CUBE_EvaluateActions::UBTService_CUBE_EvaluateActions()
     BestActionCardKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTService_CUBE_EvaluateActions, BestActionCardKey), UCUBEActionDefinition::StaticClass());
     TargetActorKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTService_CUBE_EvaluateActions, TargetActorKey), AActor::StaticClass());
     TargetLocationKey.AddVectorFilter(this, GET_MEMBER_NAME_CHECKED(UBTService_CUBE_EvaluateActions, TargetLocationKey));
+    ActionRangeKey.AddFloatFilter(this, GET_MEMBER_NAME_CHECKED(UBTService_CUBE_EvaluateActions, ActionRangeKey));
 }
 
 /* * ---------------------------------------------------------
@@ -58,6 +59,38 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
     for (FCUBEActionContext& Context : ActionManager->ActiveActionDeck)
     {
         if (!Context.Definition) continue;
+
+        // --- 前提条件のフィルタリング ---
+        bool bCanExecute = true;
+
+        // ①状態の判定（SelfTagCondition）
+        if (!Context.Definition->SelfTagCondition.IsEmpty())
+        {
+            if (!Context.Definition->SelfTagCondition.Matches(ActionManager->ActiveTags))
+            {
+                bCanExecute = false;
+            }
+        }
+
+        // ②記憶の判定（MemoryTagCondition)
+        if (bCanExecute && !Context.Definition->MemoryTagCondition.IsEmpty())
+        {
+            FGameplayTagContainer MemoryTags;
+            for (const auto& Pair : AIController->ActiveMemories)
+            {
+                MemoryTags.AddTagFast(Pair.Key);
+            }
+
+            if (!Context.Definition->MemoryTagCondition.Matches(MemoryTags))
+            {
+                bCanExecute = false;
+            }
+        }
+
+        if (!bCanExecute)
+        {
+            continue;
+        }
 
         // FEなどでターゲットが指定されていない場合は，BBのターゲットを仮セットする
         if (!Context.TargetActor)
@@ -156,40 +189,47 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
     // Blackboardの更新とサブツリーの切り替え
     UCUBEActionDefinition* CurrentBestDef = Cast<UCUBEActionDefinition>(BlackboardComp->GetValueAsObject(BestActionCardKey.SelectedKeyName));
 
-    if (BestContext.Definition != CurrentBestDef)
+    if (CurrentBestDef == nullptr && BestContext.Definition != nullptr)
     {
         BlackboardComp->SetValueAsObject(BestActionCardKey.SelectedKeyName, (UObject*)BestContext.Definition);
 
-        if (BestContext.Definition && BestContext.Definition->ActionBehavior)
+        // --- TargetActorの処理 ---
+        // 最終的に選ばれたカードの「宛先」をBlackboardのTargetActorキーに同期させる
+        if (BestContext.TargetActor)
         {
-            // 動的サブツリーへの注入
-            FGameplayTag SlotTag = FGameplayTag::RequestGameplayTag(TEXT("CUBE.ActionSlot"));
-            OwnerComp.SetDynamicSubtree(SlotTag, BestContext.Definition->ActionBehavior);
+            BlackboardComp->SetValueAsObject(TargetActorKey.SelectedKeyName, BestContext.TargetActor);
         }
-    }
+        else
+        {
+            // ターゲットを持たないアクションが選ばれた場合は、過去のターゲットを引き継がないように空にする
+            BlackboardComp->ClearValue(TargetActorKey.SelectedKeyName);
+        }
 
-    // --- TargetActorの処理 ---
-    // 最終的に選ばれたカードの「宛先」をBlackboardのTargetActorキーに同期させる
-    if (BestContext.TargetActor)
-    {
-        BlackboardComp->SetValueAsObject(TargetActorKey.SelectedKeyName, BestContext.TargetActor);
-    }
-    else
-    {
-        // ターゲットを持たないアクションが選ばれた場合は、過去のターゲットを引き継がないように空にする
-        BlackboardComp->ClearValue(TargetActorKey.SelectedKeyName);
-    }
+        // --- TargetLocationの処理 ---
+        if (BestContext.HasValidLocation())
+        {
+            BlackboardComp->SetValueAsVector(TargetLocationKey.SelectedKeyName, BestContext.TargetLocation);
+        }
+        else
+        {
+            BlackboardComp->ClearValue(TargetLocationKey.SelectedKeyName);
+        }
 
-    // --- TargetLocationの処理 ---
-    if (BestContext.HasValidLocation()) 
-    {
-        BlackboardComp->SetValueAsVector(TargetLocationKey.SelectedKeyName, BestContext.TargetLocation);
-    }
-    else
-    {
-        BlackboardComp->ClearValue(TargetLocationKey.SelectedKeyName);
-    }
+        // --- ActionRange の処理 ---
+        if (BestContext.Definition)
+        {
+            BlackboardComp->SetValueAsFloat(ActionRangeKey.SelectedKeyName, BestContext.Definition->MaxRange);
+        }
+        else
+        {
+            BlackboardComp->ClearValue(ActionRangeKey.SelectedKeyName);
+        }
 
-    // アクションの決定を通知する
-    ActionManager->CurrentActiveAction = BestContext;
+        // 動的ビヘイビアツリーへの注入
+        FGameplayTag SlotTag = FGameplayTag::RequestGameplayTag(TEXT("CUBE.ActionSlot"));
+        OwnerComp.SetDynamicSubtree(SlotTag, BestContext.Definition->ActionBehavior);
+
+        // アクションの決定を通知する
+        ActionManager->CurrentActiveAction = BestContext;
+    }
 }
