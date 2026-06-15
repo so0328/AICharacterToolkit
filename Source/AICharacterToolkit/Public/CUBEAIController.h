@@ -7,6 +7,7 @@
 
 class UAIPerceptionComponent;
 class UBlackboatdComponent;
+class UCUBEWillComponent;
 
 /*
 *   個体が知覚・翻訳した情報の記憶レコード
@@ -62,6 +63,10 @@ protected:
     virtual void OnPossess(APawn* InPawn) override;
 
 public:
+    // --- 目的管理 ---
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CUBE|AI|Will")
+        TObjectPtr<UCUBEWillComponent> WillComponent;
+
     // --- 個別記憶領域 ---
 
     // 行動履歴・飽き管理

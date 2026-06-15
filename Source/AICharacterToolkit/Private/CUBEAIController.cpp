@@ -1,6 +1,8 @@
 ﻿#include "CUBEAIController.h"
 #include "CUBECharacter.h"
 #include "CUBECharacterData.h"
+#include "CUBEWillComponent.h"
+#include "CUBEPurposeBase.h"
 #include "BehaviorTree/BehaviorTree.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "Perception/AIPerceptionComponent.h"
@@ -8,7 +10,7 @@
 
 ACUBEAIController::ACUBEAIController()
 {
-    // AIPerceptionComp = CreateDefaultSubobject<UAIPerceptionComponent>(TEXT("AIPerceptionComp"));
+    WillComponent = CreateDefaultSubobject<UCUBEWillComponent>(TEXT("WillComponent"));
 }
 
 /* * ---------------------------------------------------------
@@ -19,15 +21,15 @@ void ACUBEAIController::OnPossess(APawn* InPawn)
 {
     Super::OnPossess(InPawn);
 
-    if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Cyan, TEXT("Debug: OnPossess Called!"));
+    if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Cyan, TEXT("Debug: OnPossess Called."));
 
     // 憑依対象をCUBEキャラクターとしてキャスト
     ACUBECharacter* CUBEChar = Cast<ACUBECharacter>(InPawn);
     if (CUBEChar)
     {
-        if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Cyan, TEXT("Debug: CUBECharacter Cast Success!"));
+        if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Cyan, TEXT("Debug: CUBECharacter Cast Success."));
 
-        // キャラクター本体ではなく、セットされているDAからBehaviorTreeを取得
+        // キャラクターDAからBehaviorTreeを取得
         if (CUBEChar->CharacterData && CUBEChar->CharacterData->AIBehavior)
         {
             FString BTName = CUBEChar->CharacterData->AIBehavior->GetName();
@@ -37,12 +39,29 @@ void ACUBEAIController::OnPossess(APawn* InPawn)
         }
         else
         {
-            if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Debug: AIBehavior (in CharacterData) is NULL!"));
+            if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Debug: AIBehavior (in CharacterData) is NULL."));
+        }
+
+        // --- 目的の初期化 ---
+        if (CUBEChar->CharacterData && WillComponent)
+        {
+            WillComponent->PurposeCatalog.Empty();
+
+            for (UCUBEPurposeBase* TemplatePurpose : CUBEChar->CharacterData->InitialPurposes)
+            {
+                if (TemplatePurpose)
+                {
+                    UCUBEPurposeBase* NewPurpose = DuplicateObject<UCUBEPurposeBase>(TemplatePurpose, this);
+                    WillComponent->PurposeCatalog.Add(NewPurpose);
+                }
+            }
+
+            WillComponent->EvaluateWill();
         }
     }
     else
     {
-        if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Debug: Cast Failed! Not a CUBECharacter?"));
+        if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Debug: Cast Failed. Not a CUBECharacter?"));
     }
 }
 
@@ -53,6 +72,7 @@ void ACUBEAIController::OnPossess(APawn* InPawn)
 void ACUBEAIController::CleanUpExpiredMemories()
 {
     float CurrentTime = GetWorld()->GetTimeSeconds();
+    bool bMemoryChanged = false;
 
     for (auto It = ActiveMemories.CreateIterator(); It; ++It)
     {
@@ -68,6 +88,7 @@ void ACUBEAIController::CleanUpExpiredMemories()
             if (0.0f < ExpTime && ExpTime <= CurrentTime)
             {
                 MemoryArray.RemoveAtSwap(i);
+                bMemoryChanged = true;
             }
         }
 
@@ -76,7 +97,13 @@ void ACUBEAIController::CleanUpExpiredMemories()
         {
             // マップからタグ（キー）を取り除く
             It.RemoveCurrent();
+            bMemoryChanged = true;
         }
+    }
+
+    if (bMemoryChanged && WillComponent)
+    {
+        WillComponent->EvaluateWill();
     }
 }
 
@@ -99,7 +126,7 @@ void ACUBEAIController::AddOrUpdateMemory(FGameplayTag MeaningTag, const FCUBEMe
     }
 
     // ブラックボードへの書き込み
-    // エディタで設定した辞書の中に今回受け取った意味タグが存在するか？
+    // エディタで設定した辞書の中に今回受け取った意味タグが存在するか
     if (MemoryToBlackboardMap.Contains(MeaningTag))
     {
         // 辞書からBBキー名を取り出す
@@ -111,5 +138,10 @@ void ACUBEAIController::AddOrUpdateMemory(FGameplayTag MeaningTag, const FCUBEMe
 
             if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Orange, FString::Printf(TEXT("BB Update: [%s] キーに %s をセットしました"), *BBKeyName.ToString(), *NewRecord.TargetActor->GetName()));
         }
+    }
+
+    if (WillComponent)
+    {
+        WillComponent->EvaluateWill();
     }
 }

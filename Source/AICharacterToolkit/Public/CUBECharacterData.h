@@ -55,6 +55,9 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Data|AI")
         TObjectPtr<UBehaviorTree> AIBehavior;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Data|Will")
+        TArray < TObjectPtr<class UCUBEPurposeBase>> InitialPurposes;
+
     // --- 能力・性質タグ（生まれ持った不変の性質）---
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Data|Tags")
