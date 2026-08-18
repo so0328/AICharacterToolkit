@@ -71,6 +71,12 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Data|Action")
         TArray<TObjectPtr<UCUBEActionDefinition>> InnateActions;
 
+    // --- 目的(Will)パラメータ ---
+
+    // 全てのアクションがこの値を下回ったときに「暇」と判定しWillから目的を提供
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Data|Will")
+        float IdleScoreThreshold = 30.0f;
+
     /* * ---------------------------------------------------------
      * 性格・規範
      * ---------------------------------------------------------

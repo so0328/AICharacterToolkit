@@ -50,3 +50,57 @@ void UCUBEHexNavigatorSubsystem::AddFactToHex(FCUBEHexIndex TargetHex, FName Fac
         CellFacts.Add(FactTag, Intensity);
     }
 }
+
+bool UCUBEHexNavigatorSubsystem::FindNearestHexWithoutFact(FVector StartLocation, FName AvoidFactTag, int32 MaxSearchStep, FVector& OutTargetLocation)
+{
+    FCUBEHexIndex StartHex = UCUBEHexUtility::WorldToHex(StartLocation, GlobalHexSize);
+
+    TArray<FCUBEHexIndex> Queue;
+    TSet<FCUBEHexIndex> VisitedIndices;
+
+    Queue.Add(StartHex);
+    VisitedIndices.Add(StartHex);
+
+    int32 CurrentDepth = 0;
+    
+    while (Queue.Num() > 0 && CurrentDepth <= MaxSearchStep)
+    {
+        int32 LevelSize = Queue.Num();
+
+        for (int32 i = 0; i < LevelSize; ++i)
+        {
+            FCUBEHexIndex CurrentHex = Queue[0];
+            Queue.RemoveAt(0);
+
+            bool bHasFact = false;
+            if (const TMap<FName, float>* HexFacts = FactMatrix.Find(CurrentHex))
+            {
+                if (HexFacts->Contains(AvoidFactTag))
+                {
+                    bHasFact = true;
+                }
+            }
+
+            if (!bHasFact)
+            {
+                OutTargetLocation = UCUBEHexUtility::HexToWorld(CurrentHex, GlobalHexSize, StartLocation.Z);
+                return true;
+            }
+
+            // 周囲6マスを次の距離の検索候補としてキューに追加
+            TArray<FCUBEHexIndex> Neighbors = UCUBEHexUtility::GetNeighbors(CurrentHex);
+            for (const FCUBEHexIndex& Neighbor : Neighbors)
+            {
+                if (!VisitedIndices.Contains(Neighbor))
+                {
+                    VisitedIndices.Add(Neighbor);
+                    Queue.Add(Neighbor);
+                }
+            }
+        }
+
+        CurrentDepth++;
+    }
+
+    return false;
+}

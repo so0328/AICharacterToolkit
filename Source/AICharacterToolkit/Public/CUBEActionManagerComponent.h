@@ -46,6 +46,10 @@ public:
     UFUNCTION(BlueprintCallable, Category = "CUBE|Action")
         void AddOrUpdateAction(const UCUBEActionDefinition* ActionDef, ECUBEActionSource SourceType, float Lifespan, AActor* TargetActor = nullptr, FVector TargetLocation = FVector::ZeroVector);
 
+    // 実行が完了した一時的なアクションを手札から破棄し，状態をクリアする
+    UFUNCTION(BlueprintCallable, Category = "CUBE|Action")
+        void ConsumeAction(const UCUBEActionDefinition* ActionDefToConsume);
+
     // --- State: Action ---
 
     // 思考・実行用：現在使用可能なすべてのアクション（基本アクション＋装備品アクション＋FEアクション）

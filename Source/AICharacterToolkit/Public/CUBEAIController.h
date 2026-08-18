@@ -67,6 +67,14 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CUBE|AI|Will")
         TObjectPtr<UCUBEWillComponent> WillComponent;
 
+    // Willへの過剰通知を防ぐためのフラグ
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CUBE|AI|Will")
+        bool bIsIdleState = false;
+
+    // Core(EvaluateActions)から最高スコアを受け取る
+    UFUNCTION(BlueprintCallable, Category = "CUBE|AI|Will")
+        void NotifyCoreScore(float HighestScore);
+
     // --- 個別記憶領域 ---
 
     // 行動履歴・飽き管理

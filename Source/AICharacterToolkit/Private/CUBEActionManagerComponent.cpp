@@ -205,6 +205,25 @@ void UCUBEActionManagerComponent::AddOrUpdateAction(const UCUBEActionDefinition*
     OnActionDeckUpdated.Broadcast();
 }
 
+void UCUBEActionManagerComponent::ConsumeAction(const UCUBEActionDefinition* ActionDefToConsume)
+{
+    if (!ActionDefToConsume) return;
+
+    // 基本アクション(Innate)，装備アクション(Equipment)は破棄しない
+    ActiveActionDeck.RemoveAll([&](const FCUBEActionContext& Context) {
+        return Context.Definition == ActionDefToConsume &&
+                Context.SourceType != ECUBEActionSource::Innate &&
+                Context.SourceType != ECUBEActionSource::Equipment;
+    });
+
+    if (CurrentActiveAction.Definition == ActionDefToConsume)
+    {
+        CurrentActiveAction = FCUBEActionContext();
+    }
+
+    OnActionDeckUpdated.Broadcast();
+}
+
 void UCUBEActionManagerComponent::OnWeaponOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
     if (!OtherActor || OtherActor == GetOwner() || !CurrentActiveAction.Definition) return;

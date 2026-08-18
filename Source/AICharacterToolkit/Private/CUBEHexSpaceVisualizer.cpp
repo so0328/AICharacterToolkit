@@ -6,9 +6,6 @@
 ACUBEHexSpaceVisualizer::ACUBEHexSpaceVisualizer()
 {
     PrimaryActorTick.bCanEverTick = true;
-
-    FactColorMap.Add(FName("Heat"), FColor::Red);
-    FactColorMap.Add(FName("Noise"), FColor::Cyan);
 }
 
 void ACUBEHexSpaceVisualizer::Tick(float DeltaTime)
@@ -65,12 +62,28 @@ void ACUBEHexSpaceVisualizer::Tick(float DeltaTime)
                 {
                     FName FactName = FactPair.Key;
                     float FactIntensity = FactPair.Value;
+                    FString FactString = FactName.ToString();
+                    bool bColorFound = true;
 
-                    if (FColor* FoundColor = FactColorMap.Find(FactName))
+                    for (const auto& ColorPair : FactColorMap)
                     {
-                        MixedColorVec += FVector(FoundColor->R, FoundColor->G, FoundColor->B) * FactIntensity;
-                        TotalIntensity += FactIntensity;
+                        FString BaseTagString = ColorPair.Key.ToString();
 
+                        // タグが完全一致，または階層の子である場合
+                        if (FactString == BaseTagString || FactString.StartsWith(BaseTagString + TEXT(".")))
+                        {
+                            MixedColorVec += FVector(ColorPair.Value.R, ColorPair.Value.G, ColorPair.Value.B) * FactIntensity;
+                            TotalIntensity += FactIntensity;
+                            MaxIntensity = FMath::Max(MaxIntensity, FactIntensity);
+                            bColorFound = true;
+                            break;
+                        }
+                    }
+
+                    if (!bColorFound)
+                    {
+                        MixedColorVec += FVector(DefaultFactColor.R, DefaultFactColor.G, DefaultFactColor.B) * FactIntensity;
+                        TotalIntensity += FactIntensity;
                         MaxIntensity = FMath::Max(MaxIntensity, FactIntensity);
                     }
                 }

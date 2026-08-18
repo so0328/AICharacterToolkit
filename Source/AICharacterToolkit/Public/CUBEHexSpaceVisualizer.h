@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "GameplayTagContainer.h"
 #include "CUBEHexSpaceVisualizer.generated.h"
 
 UCLASS()
@@ -28,7 +29,7 @@ public:
         float VisualizeRadius = 2000.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|Debug")
-        TMap<FName, FColor> FactColorMap;
+        TMap<FGameplayTag, FColor> FactColorMap;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CUBE|DEbug")
         FColor DefaultFactColor = FColor::Orange;

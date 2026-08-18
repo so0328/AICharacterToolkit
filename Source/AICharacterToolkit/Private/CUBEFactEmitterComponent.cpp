@@ -103,15 +103,22 @@ void UFactEmitterComponent::BeginPlay()
 
     // --- É^ÉOñºï\é¶ ---
     FColor TextColor = FColor::White;
-    FName FirstTag = EmittedFacts.GetByIndex(0).GetTagName();
+    FGameplayTag FirstTag = EmittedFacts.GetByIndex(0);
 
     if (AActor* VisualizerActor = UGameplayStatics::GetActorOfClass(World, ACUBEHexSpaceVisualizer::StaticClass()))
     {
         if (ACUBEHexSpaceVisualizer* Viz = Cast<ACUBEHexSpaceVisualizer>(VisualizerActor))
         {
-            if (FColor* FoundColor = Viz->FactColorMap.Find(FirstTag))
+            FString FactString = FirstTag.ToString();
+            for (const auto& ColorPair : Viz->FactColorMap)
             {
-                TextColor = *FoundColor;
+                FString BaseTagString = ColorPair.Key.ToString();
+
+                if (FactString == BaseTagString || FactString.StartsWith(BaseTagString + TEXT(".")))
+                {
+                    TextColor = ColorPair.Value;
+                    break;
+                }
             }
         }
     }

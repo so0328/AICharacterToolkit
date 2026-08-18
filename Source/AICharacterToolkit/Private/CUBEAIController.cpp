@@ -100,11 +100,6 @@ void ACUBEAIController::CleanUpExpiredMemories()
             bMemoryChanged = true;
         }
     }
-
-    if (bMemoryChanged && WillComponent)
-    {
-        WillComponent->EvaluateWill();
-    }
 }
 
 /* * ---------------------------------------------------------
@@ -139,9 +134,35 @@ void ACUBEAIController::AddOrUpdateMemory(FGameplayTag MeaningTag, const FCUBEMe
             if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Orange, FString::Printf(TEXT("BB Update: [%s] キーに %s をセットしました"), *BBKeyName.ToString(), *NewRecord.TargetActor->GetName()));
         }
     }
+}
 
-    if (WillComponent)
+/* * ---------------------------------------------------------
+ * 意思決定(Core)からのスコア通知受信
+ * ---------------------------------------------------------
+ */
+void ACUBEAIController::NotifyCoreScore(float HighestScore)
+{
+    ACUBECharacter* CUBEChar = Cast<ACUBECharacter>(GetPawn());
+    if (!CUBEChar || !CUBEChar->CharacterData) return;
+
+    float Threshold = CUBEChar->CharacterData->IdleScoreThreshold;
+
+    // 最高スコアが閾値を下回った場合
+    if (HighestScore < Threshold)
     {
-        WillComponent->EvaluateWill();
+        if (!bIsIdleState)
+        {
+            bIsIdleState = true;
+            if (WillComponent)
+            {
+                if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Yellow, TEXT("Message From Core: 暇になりました． Willを起動します．"));
+                WillComponent->EvaluateWill();
+            }
+        }
+    }
+    else
+    {
+        // 閾値以上のスコアが出ている場合（目の前にやることがある）
+        bIsIdleState = false;
     }
 }

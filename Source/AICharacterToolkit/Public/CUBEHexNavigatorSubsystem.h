@@ -28,4 +28,8 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "CUBE|HexMatrix")
         void AddFactToHex(FCUBEHexIndex TargetHex, FName FactTag, float Intensity);
+
+    // 指定したFactタグを持たない最も近いマスの座標を検索し，OutTargetLocationに入れる
+    UFUNCTION(BlueprintCallable, Category = "CUBE|HexMatrix")
+        bool FindNearestHexWithoutFact(FVector StartLocation, FName AvoidFactTag, int32 MaxSearchStep, FVector& OutTargetLocation);
 };

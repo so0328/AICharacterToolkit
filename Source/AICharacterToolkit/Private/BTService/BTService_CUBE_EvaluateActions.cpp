@@ -179,6 +179,9 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
         }
     }
 
+    // 暇かどうかの判定：最高スコアをAIControllerに投げる
+    AIController->NotifyCoreScore(HighestScore);
+
     // スコア降順でソートして提出
     TempLogs.Sort([](const FCUBEThoughtLogData& A, const FCUBEThoughtLogData& B) {
         return A.Score > B.Score;
