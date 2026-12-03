@@ -48,6 +48,9 @@ void UCUBEHexNavigatorSubsystem::AddFactToHex(FCUBEHexIndex TargetHex, FName Fac
     if (!ExistingIntensity || *ExistingIntensity < Intensity)
     {
         CellFacts.Add(FactTag, Intensity);
+
+        // 値が更新された場合にUIへ通知
+        OnFactMatrixUpdated.Broadcast();
     }
 }
 
@@ -103,4 +106,54 @@ bool UCUBEHexNavigatorSubsystem::FindNearestHexWithoutFact(FVector StartLocation
     }
 
     return false;
+}
+
+TArray<FCUBEHexCellData> UCUBEHexNavigatorSubsystem::GetAllActiveFactCells() const
+{
+    TArray<FCUBEHexCellData> Result;
+    Result.Reserve(FactMatrix.Num());
+
+    for (const auto& Pair : FactMatrix)
+    {
+        FCUBEHexCellData CellData;
+        CellData.CenterLocation = UCUBEHexUtility::HexToWorld(Pair.Key, GlobalHexSize);
+        CellData.PresentFacts = Pair.Value;
+        CellData.NavScore = 0.0f;
+        Result.Add(CellData);
+    }
+
+    return Result;
+}
+
+TArray<FCUBEHexIndex> UCUBEHexNavigatorSubsystem::ScanNavigableHexGrid(FVector CenterLocation, int32 RadiusInHex) const
+{
+    TArray<FCUBEHexIndex> ValidHexes;
+    UWorld* World = GetWorld();
+    if (!World) return ValidHexes;
+
+    FCUBEHexIndex CenterIndex = UCUBEHexUtility::WorldToHex(CenterLocation, GlobalHexSize);
+
+    for (int32 q = -RadiusInHex; q <= RadiusInHex; q++)
+    {
+        int32 r1 = FMath::Max(-RadiusInHex, -q - RadiusInHex);
+        int32 r2 = FMath::Min(RadiusInHex, -q + RadiusInHex);
+
+        for (int32 r = r1; r <= r2; r++)
+        {
+            FCUBEHexIndex CurrentIndex(CenterIndex.Q + q, CenterIndex.R + r);
+            FVector HexCenter = UCUBEHexUtility::HexToWorld(CurrentIndex, GlobalHexSize, CenterLocation.Z);
+
+            FHitResult GroundHit;
+            FVector TraceStart = HexCenter + FVector(0, 0, 500.0f);
+            FVector TraceEnd = HexCenter - FVector(0, 0, 1000.0f);
+
+            // 地面が存在すればリストに追加
+            if (World->LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECC_Visibility))
+            {
+                ValidHexes.Add(CurrentIndex);
+            }
+        }
+    }
+
+    return ValidHexes;
 }

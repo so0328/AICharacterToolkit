@@ -14,17 +14,12 @@ UBTService_CUBE_EvaluateActions::UBTService_CUBE_EvaluateActions()
     NodeName = "CUBE: Evaluate Action Cards";
     bNotifyTick = true;
 
-    // BBキーの型フィルタリング
     BestActionCardKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTService_CUBE_EvaluateActions, BestActionCardKey), UCUBEActionDefinition::StaticClass());
     TargetActorKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTService_CUBE_EvaluateActions, TargetActorKey), AActor::StaticClass());
     TargetLocationKey.AddVectorFilter(this, GET_MEMBER_NAME_CHECKED(UBTService_CUBE_EvaluateActions, TargetLocationKey));
     ActionRangeKey.AddFloatFilter(this, GET_MEMBER_NAME_CHECKED(UBTService_CUBE_EvaluateActions, ActionRangeKey));
 }
 
-/* * ---------------------------------------------------------
- * 思考評価処理 (Tick)
- * ---------------------------------------------------------
- */
 void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds)
 {
     Super::TickNode(OwnerComp, NodeMemory, DeltaSeconds);
@@ -34,21 +29,16 @@ void UBTService_CUBE_EvaluateActions::TickNode(UBehaviorTreeComponent& OwnerComp
     if (!BlackboardComp || !AIController) return;
 
     ACUBECharacter* OwnerCharacter = Cast<ACUBECharacter>(AIController->GetPawn());
-
-    // キャラクターDAがセットされていない場合は評価不可
     if (!OwnerCharacter || !OwnerCharacter->CharacterData) return;
 
-    // ActionManagerの取得
     UCUBEActionManagerComponent* ActionManager = OwnerCharacter->ActionManager;
     if (!ActionManager) return;
 
-    // 思考前のクリーンアップ：有効期限の切れたFEアクションを破棄する
+    // 有効期限の切れた環境（FE）アクションを評価前に破棄
     ActionManager->CleanUpExpiredActions();
 
-    // ブラックボードからターゲットを取得する
     AActor* BBTarget = Cast<AActor>(BlackboardComp->GetValueAsObject(TargetActorKey.SelectedKeyName));
 
-    // 最適なContextを保持する変数
     FCUBEActionContext BestContext;
     float HighestScore = -1.0f;
 

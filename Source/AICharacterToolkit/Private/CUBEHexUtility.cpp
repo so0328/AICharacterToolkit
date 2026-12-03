@@ -63,3 +63,16 @@ TArray<FCUBEHexIndex> UCUBEHexUtility::GetNeighbors(const FCUBEHexIndex& CenterI
 
     return Neighbors;
 }
+
+FLinearColor UCUBEHexUtility::GenerateColorFromFactTag(FName FactTag)
+{
+    // Factタグ名からハッシュ値を取得
+    uint32 Hash = GetTypeHash(FactTag.ToString());
+
+    float Hue = FMath::Fmod((float)(Hash), 360.0f);
+
+    float Saturation = 0.8f;    // 彩度
+    float Value = 0.9f;         // 明度
+
+    return FLinearColor(Hue, Saturation, Value, 1.0f).HSVToLinearRGB();
+}

@@ -29,4 +29,8 @@ public:
     // 指定したインデックスの「隣接する6マス」のインデックスを取得
     UFUNCTION(BlueprintPure, Category = "CUBE|HexMath")
         static TArray<FCUBEHexIndex> GetNeighbors(const FCUBEHexIndex& CenterIndex);
+
+    // Factタグ名から固有の色を決定
+    UFUNCTION(BlueprintPure, Category = "CUBE|HexMath")
+        static FLinearColor GenerateColorFromFactTag(FName FactTag);
 };

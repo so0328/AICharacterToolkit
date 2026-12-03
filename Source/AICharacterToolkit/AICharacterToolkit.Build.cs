@@ -18,7 +18,10 @@ public class AICharacterToolkit : ModuleRules
             "Json",
             "JsonUtilities",
             "NavigationSystem",
-            "DeveloperSettings"
+            "DeveloperSettings",
+            "UMG",
+            "Slate",
+            "SlateCore"
         });
     }
 }
